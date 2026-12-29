@@ -1,0 +1,3947 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>eNSP 拓扑 IP 配置命令生成器</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --blue: #2563eb;
+        --deep: #1e55cd;
+        --ink: #192740;
+        --text: #394b64;
+        --sub: #667790;
+        --border: #dfe6f0;
+        --line: #e8edf4;
+        --bg: #f3f6fb;
+        --gap: 20px;
+        --map: clamp(392px, 46vh, 540px);
+        --mono: Consolas, 'SFMono-Regular', monospace;
+      }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: var(--bg);
+        font:
+          14px/1.55 'Segoe UI',
+          'Microsoft YaHei UI',
+          'PingFang SC',
+          'Microsoft YaHei',
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      button,
+      input,
+      textarea,
+      select {
+        color: inherit;
+        font: inherit;
+        min-width: 0;
+      }
+      button {
+        background: white;
+        border: 1px solid #d8e0ec;
+        border-radius: 8px;
+        color: var(--text);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        height: 37px;
+        padding: 0 14px;
+        font-weight: 500;
+        line-height: 1.2;
+        cursor: pointer;
+        white-space: nowrap;
+        transition:
+          background 0.14s,
+          border-color 0.14s,
+          color 0.14s,
+          box-shadow 0.14s;
+      }
+      button:hover {
+        background: #f5f8ff;
+        color: var(--blue);
+        border-color: #afc8fe;
+      }
+      button:active {
+        background: #e5efff;
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      :focus-visible {
+        outline: 3px solid #88baff;
+        outline-offset: 2px;
+      }
+      .icon {
+        height: 17px;
+        width: 17px;
+        flex: none;
+        vertical-align: middle;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        fill: none;
+      }
+      .iconBtn,
+      .plain {
+        border: 0;
+        background: transparent;
+        padding: 0 6px;
+      }
+      .iconBtn {
+        width: 32px;
+        height: 32px;
+        color: #566882;
+        border-radius: 6px;
+        flex: none;
+      }
+      .iconBtn:hover,
+      .plain:hover {
+        background: #edf4ff;
+      }
+      .primary {
+        color: white;
+        background: var(--blue);
+        border-color: var(--blue);
+        box-shadow: 0 2px 4px #2250c018;
+      }
+      .primary:hover {
+        background: var(--deep);
+        border-color: var(--deep);
+        color: white;
+      }
+      .primary:active {
+        background: #1946ac;
+      }
+      .blue {
+        color: var(--blue);
+      }
+      .divider {
+        width: 1px;
+        height: 18px;
+        background: var(--border);
+        align-self: center;
+      }
+      .wrap {
+        width: min(94%, 1640px);
+        margin: 0 auto;
+      }
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: #fff;
+        border-bottom: 1px solid var(--border);
+      }
+      .bar,
+      .brand,
+      nav,
+      .tools,
+      .actions,
+      .tableBar,
+      .panelHead,
+      h2,
+      .zooms,
+      .layer,
+      .find,
+      #tabs,
+      #count,
+      .row,
+      .profile,
+      .item,
+      .titleLine,
+      .deviceCell,
+      .cmdActions,
+      .cmdHead,
+      .foot {
+        display: flex;
+        align-items: center;
+      }
+      .bar,
+      .panelHead,
+      .tableBar,
+      .titleLine,
+      .cmdHead {
+        justify-content: space-between;
+      }
+      .bar {
+        height: 74px;
+        gap: 15px;
+      }
+      .brand {
+        gap: 12px;
+        white-space: nowrap;
+      }
+      .brand > svg {
+        filter: drop-shadow(0 3px 4px #2962ce21);
+      }
+      h1 {
+        font-size: 23px;
+        letter-spacing: -0.65px;
+        line-height: 1.15;
+        font-weight: 720;
+        color: #111f36;
+      }
+      h1 span {
+        font-size: 20px;
+        letter-spacing: 0.25px;
+        vertical-align: 1px;
+      }
+      .offline {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border-radius: 20px;
+        background: #eafaf3;
+        color: #137c5a;
+        padding: 3px 10px;
+        font-size: 12px;
+        font-weight: 500;
+        margin-left: 2px;
+      }
+      .offline:before {
+        content: '';
+        background: #14b77a;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+      }
+      nav {
+        gap: 10px;
+      }
+      nav .divider {
+        height: 22px;
+        margin-left: 6px;
+      }
+      #gen {
+        padding-inline: 18px;
+        font-weight: 600;
+      }
+      #gen .icon {
+        stroke-width: 2.3;
+        width: 19px;
+        height: 19px;
+      }
+      #help .icon {
+        width: 20px;
+        height: 20px;
+      }
+      #importBtn .icon:last-child {
+        width: 14px;
+        height: 14px;
+      }
+      .pop {
+        position: relative;
+      }
+      .menu {
+        position: absolute;
+        top: calc(100% + 9px);
+        right: 0;
+        background: #fff;
+        border: 1px solid var(--border);
+        padding: 6px;
+        min-width: 224px;
+        border-radius: 11px;
+        box-shadow: 0 10px 36px #172d561f;
+        z-index: 5;
+      }
+      .menu button {
+        justify-content: flex-start;
+        border: 0;
+        width: 100%;
+        height: 41px;
+        gap: 10px;
+        padding-inline: 10px;
+      }
+      .menu button:last-child {
+        margin-top: 5px;
+        border-top: 1px solid var(--line);
+        border-radius: 0 0 6px 6px;
+      }
+      .menu small {
+        font-size: 11px;
+        color: var(--sub);
+        margin-left: auto;
+      }
+      main {
+        padding: 22px 0 38px;
+      }
+      .top {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) clamp(328px, 25.5vw, 420px);
+        gap: var(--gap);
+        margin-bottom: var(--gap);
+      }
+      .panel {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        box-shadow:
+          0 3px 9px #25395c04,
+          0 1px 3px #19325b04;
+        overflow: hidden;
+        min-width: 0;
+      }
+      .panelHead {
+        height: 58px;
+        border-bottom: 1px solid var(--line);
+        padding: 0 21px;
+        gap: 12px;
+      }
+      h2 {
+        font-size: 16px;
+        gap: 9px;
+        letter-spacing: 0.15px;
+        white-space: nowrap;
+        font-weight: 650;
+      }
+      h2 .icon {
+        height: 20px;
+        width: 20px;
+        color: var(--blue);
+        stroke-width: 1.95;
+      }
+      #planName {
+        font-size: 12px;
+        color: #2b61cd;
+        background: #edf4ff;
+        padding: 3px 9px;
+        border-radius: 5px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        max-width: 28%;
+      }
+      #count {
+        color: var(--sub);
+        gap: 6px;
+        margin-left: auto;
+        font-size: 13px;
+        white-space: nowrap;
+      }
+      #count b {
+        font-weight: 600;
+        color: var(--text);
+      }
+      #count em {
+        width: 3px;
+        height: 3px;
+        border-radius: 50%;
+        background: #98a8bd;
+        margin: 0 4px;
+      }
+      .tools {
+        gap: 9px;
+        color: var(--sub);
+      }
+      .tools button {
+        font-size: 13px;
+        color: #546681;
+      }
+      .tools .divider {
+        height: 16px;
+      }
+      .mapPanel .panelHead {
+        padding-right: 14px;
+      }
+      #map {
+        height: var(--map);
+        background:
+          radial-gradient(#dae3f1 0.9px, transparent 1.05px) center/18px 18px,
+          #fbfcff;
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        user-select: none;
+      }
+      #graph {
+        width: 100%;
+        height: 100%;
+        display: block;
+        cursor: grab;
+        touch-action: none;
+      }
+      #graph.dragging,
+      #graph.dragging * {
+        cursor: grabbing;
+      }
+      .node,
+      .wire {
+        cursor: pointer;
+        outline: none;
+      }
+      .node .shape {
+        filter: drop-shadow(0 3px 2.5px #244b9521);
+      }
+      .node text {
+        fill: #22304b;
+        font-weight: 650;
+        font-size: 14px;
+        paint-order: stroke;
+        stroke: #fbfcff;
+        stroke-width: 5;
+        stroke-linejoin: round;
+      }
+      .node .halo {
+        fill: #f0f6ff;
+        stroke: #b1ccff;
+        stroke-width: 1.5;
+        opacity: 0;
+      }
+      .node:hover .halo,
+      .node:focus-visible .halo {
+        opacity: 1;
+      }
+      .node.chosen .halo {
+        opacity: 1;
+        fill: #ecf3ff;
+        stroke: #3478ff;
+        stroke-width: 1.8;
+        filter: drop-shadow(0 2px 4px #195dfa1a);
+      }
+      .node.chosen text {
+        fill: #1557de;
+        stroke: #ecf3ff;
+      }
+      .edge {
+        stroke: #90a6c5;
+        stroke-width: 1.7;
+        fill: none;
+      }
+      .dot {
+        fill: #7e9ac4;
+        stroke: white;
+        stroke-width: 1.5;
+      }
+      .wire text {
+        font-size: 12px;
+        fill: #4e6380;
+        font-weight: 500;
+      }
+      .wire rect {
+        stroke: #d9e3f1;
+        fill: #fff;
+      }
+      .wire:hover .edge,
+      .wire:focus-visible .edge {
+        stroke: var(--blue);
+        stroke-width: 2.5;
+      }
+      .wire:hover rect,
+      .wire:focus-visible rect {
+        stroke: #92b5ff;
+        fill: #eff5ff;
+      }
+      .float {
+        position: absolute;
+        top: 15px;
+        background: white;
+        border: 1px solid #dae3ef;
+        border-radius: 8px;
+        box-shadow: 0 2px 6px #213d6910;
+        color: #43536a;
+        height: 35px;
+      }
+      .zooms {
+        left: 16px;
+        padding: 0 2px;
+      }
+      .zooms .divider {
+        margin-inline: 2px;
+      }
+      #scale {
+        font-size: 13px;
+        min-width: 50px;
+        height: 28px;
+        padding: 0;
+      }
+      .layer {
+        right: 16px;
+        gap: 10px;
+        padding: 0 11px;
+        font-size: 12px;
+        cursor: pointer;
+      }
+      input[role='switch'] {
+        appearance: none;
+        width: 30px;
+        min-width: 30px;
+        height: 17px;
+        border-radius: 16px;
+        margin: 0;
+        cursor: pointer;
+        background: #c7d0de;
+        padding: 2px;
+        transition: background 0.16s;
+      }
+      input[role='switch']:checked {
+        background: var(--blue);
+      }
+      input[role='switch']:before {
+        content: '';
+        display: block;
+        background: #fff;
+        width: 13px;
+        height: 13px;
+        border-radius: 50%;
+        box-shadow: 0 1px 3px #12274429;
+        transition: transform 0.16s;
+      }
+      input[role='switch']:checked:before {
+        transform: translateX(13px);
+      }
+      #dragHint,
+      .mapEmpty,
+      .empty {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        align-items: center;
+        justify-content: center;
+        color: var(--sub);
+        text-align: center;
+      }
+      .mapEmpty,
+      #dragHint {
+        position: absolute;
+        inset: 0;
+      }
+      .mapEmpty > .icon,
+      .empty > .icon {
+        height: 38px;
+        width: 38px;
+        color: #90add9;
+      }
+      .mapEmpty strong {
+        font-size: 16px;
+        color: var(--ink);
+      }
+      .mapEmpty > div {
+        margin-top: 8px;
+      }
+      #dragHint {
+        background: #eff6fff5;
+        border: 2px dashed var(--blue);
+        color: var(--blue);
+        font-weight: 600;
+        pointer-events: none;
+      }
+      body.expanded {
+        overflow: hidden;
+      }
+      .expanded .mapPanel {
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        border-radius: 0;
+      }
+      .expanded #map {
+        height: calc(100dvh - 59px);
+      }
+      .inspector .panelHead {
+        padding-right: 15px;
+      }
+      #editDevice {
+        font-size: 13px;
+      }
+      #editDevice .icon {
+        width: 15px;
+        height: 15px;
+      }
+      #details {
+        height: var(--map);
+        padding: 0 21px;
+        display: flex;
+        flex-direction: column;
+        overflow: auto;
+        scrollbar-width: thin;
+      }
+      .profile {
+        gap: 15px;
+        padding: 19px 0 15px;
+        min-height: 90px;
+      }
+      .hardware {
+        display: inline-block;
+        width: 31px;
+        height: 26px;
+        vertical-align: middle;
+        flex: none;
+        filter: drop-shadow(0 2px 1px #28518613);
+      }
+      .profile .hardware {
+        width: 65px;
+        height: 52px;
+        filter: drop-shadow(0 4px 4px #22499b26);
+      }
+      .profile > div {
+        min-width: 0;
+      }
+      .profile .row {
+        gap: 10px;
+      }
+      .profile strong {
+        font-size: 21px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .profile p {
+        color: var(--sub);
+        font-size: 13px;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 9px;
+        line-height: 20px;
+        border-radius: 5px;
+        font-size: 12px;
+        white-space: nowrap;
+        color: #566781;
+        background: #eff2f7;
+      }
+      .switch {
+        color: #1f61da;
+        background: #eaf2ff;
+      }
+      .router {
+        color: #08769d;
+        background: #e6f7ff;
+      }
+      .ac {
+        color: #7543ce;
+        background: #f2edff;
+      }
+      .ap {
+        color: #0e8276;
+        background: #e1f8f2;
+      }
+      .mac {
+        display: flex;
+        justify-content: space-between;
+        gap: 6px;
+        color: var(--sub);
+        align-items: center;
+        font-size: 13px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid var(--line);
+      }
+      .mac code {
+        color: var(--text);
+        font: 14px var(--mono);
+        overflow-wrap: anywhere;
+      }
+      .titleLine {
+        margin: 16px 0 8px;
+        gap: 6px;
+      }
+      .titleLine h3 {
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .qty {
+        color: #61728b;
+        background: #eef2f8;
+        padding: 1px 6px;
+        border-radius: 6px;
+        font:
+          600 12px/18px 'Segoe UI',
+          sans-serif;
+        min-width: 21px;
+        text-align: center;
+      }
+      .titleLine > span {
+        color: var(--sub);
+        font-size: 12px;
+        padding-right: 21px;
+      }
+      .neighbors {
+        display: flex;
+        flex-direction: column;
+        padding-bottom: 12px;
+        flex: 1;
+      }
+      .item {
+        gap: 10px;
+        width: 100%;
+        height: 40px;
+        flex: 1;
+        max-height: 52px;
+        flex-shrink: 0;
+        justify-content: flex-start;
+        border-radius: 6px;
+        border: 0;
+        padding: 0 1px;
+        color: #23334e;
+        font-weight: 600;
+        text-align: left;
+      }
+      .item + .item {
+        border-top: 1px solid #edf1f7;
+        border-top-left-radius: 0;
+        border-top-right-radius: 0;
+      }
+      .item .hardware {
+        width: 28px;
+      }
+      .item span {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .item code {
+        margin-left: auto;
+        font: 13px var(--mono);
+        color: #526682;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .item > .icon {
+        width: 13px;
+        color: #8a9ab0;
+      }
+      .empty {
+        padding: 40px 12px;
+        min-height: 155px;
+        flex: 1;
+      }
+      .empty b {
+        color: var(--text);
+      }
+      .configs {
+        scroll-margin-top: 88px;
+      }
+      .tableBar {
+        gap: 16px;
+        padding: 0 21px;
+        border-bottom: 1px solid var(--line);
+        min-height: 65px;
+      }
+      #tabs {
+        gap: clamp(18px, 2.2vw, 40px);
+        overflow: auto;
+        scrollbar-width: none;
+      }
+      #tabs button {
+        flex: none;
+        height: 65px;
+        border: 0;
+        border-bottom: 3px solid transparent;
+        border-radius: 0;
+        gap: 8px;
+        padding: 3px 1px 0;
+        color: #50617b;
+        font-size: 14px;
+        font-weight: 550;
+      }
+      #tabs .icon {
+        width: 18px;
+        height: 18px;
+      }
+      #tabs button:hover {
+        background: white;
+        color: var(--blue);
+      }
+      #tabs button[aria-pressed='true'] {
+        color: var(--blue);
+        border-bottom-color: var(--blue);
+        font-weight: 650;
+      }
+      #tabs button[aria-pressed='true'] .qty {
+        color: #245cdd;
+        background: #e8f0ff;
+      }
+      .actions {
+        gap: 10px;
+      }
+      .find {
+        gap: 8px;
+        padding: 0 10px;
+        color: #91a0b5;
+        border: 1px solid #d9e1ed;
+        border-radius: 7px;
+        height: 35px;
+        width: clamp(144px, 14vw, 230px);
+      }
+      .find:focus-within,
+      .control:focus,
+      .control:focus-within {
+        border-color: #7ba7ff;
+        box-shadow: 0 0 0 3px #2563eb12;
+        outline: none;
+      }
+      .find input {
+        border: 0;
+        outline: none;
+        font-size: 13px;
+        color: var(--ink);
+        width: 100%;
+        background: none;
+        padding: 0;
+      }
+      ::placeholder {
+        color: #93a2b7;
+      }
+      .actions button {
+        height: 35px;
+        font-size: 13px;
+        border-radius: 7px;
+        gap: 5px;
+        padding: 0 12px;
+      }
+      #sheet {
+        overflow: auto;
+        scrollbar-width: thin;
+        max-height: clamp(380px, 65vh, 850px);
+      }
+      table {
+        border-collapse: separate;
+        border-spacing: 0;
+        width: 100%;
+        text-align: left;
+        color: #2c3c54;
+        white-space: nowrap;
+      }
+      th {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        background: #f7f9fc;
+        font-size: 13px;
+        color: #61718a;
+        font-weight: 550;
+        height: 42px;
+        border-bottom: 1px solid var(--line);
+      }
+      td,
+      th {
+        padding: 0 15px;
+      }
+      td {
+        height: 53px;
+        border-bottom: 1px solid #ecf0f6;
+        font-size: 14px;
+      }
+      tr:last-child td {
+        border-bottom: none;
+      }
+      tbody tr {
+        cursor: pointer;
+      }
+      tbody tr:hover {
+        background: #f7faff;
+      }
+      tbody tr.sel {
+        background: #f0f6ff;
+      }
+      tbody tr.sel td:first-child {
+        box-shadow: inset 3px 0 #3478ff;
+        color: var(--blue);
+      }
+      td:first-child,
+      th:first-child {
+        text-align: center;
+        width: 7%;
+        color: #74839b;
+        font-size: 13px;
+      }
+      td:last-child,
+      th:last-child {
+        width: 138px;
+        text-align: center;
+      }
+      td .iconBtn {
+        color: #6b7d96;
+        width: 31px;
+        height: 31px;
+      }
+      td .iconBtn:hover {
+        color: var(--blue);
+        background: #e5eeff;
+      }
+      td .iconBtn + button {
+        margin-left: 6px;
+      }
+      td .iconBtn:last-child:hover {
+        color: #d33742;
+        background: #ffebee;
+      }
+      .deviceCell {
+        gap: 11px;
+        font-weight: 600;
+        color: var(--ink);
+      }
+      td code {
+        font: 14px var(--mono);
+        color: #435570;
+      }
+      .cell {
+        display: inline-block;
+        max-width: 230px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        vertical-align: middle;
+      }
+      #guide {
+        background: #fbfcfe;
+        border-top: 1px solid var(--line);
+        color: var(--sub);
+        font-size: 12px;
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        padding: 12px 21px;
+      }
+      #guide .icon {
+        width: 15px;
+        margin-top: 1px;
+      }
+
+      #toasts {
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        z-index: 50;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 11px 17px;
+        border-radius: 10px;
+        background: #162944f5;
+        color: white;
+        max-width: 92vw;
+        width: max-content;
+        box-shadow: 0 8px 32px #223b631f;
+        transform: translate(-50%, 10px);
+        opacity: 0;
+        transition:
+          opacity 0.15s,
+          transform 0.15s;
+        pointer-events: none;
+        overflow-wrap: anywhere;
+      }
+      #toasts.show {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+      #toasts .icon {
+        color: #61ffbf;
+      }
+      #toasts.warn .icon {
+        color: #ffcb77;
+      }
+      .pending {
+        color: #b06610;
+      }
+      .muted {
+        color: #91a1b6;
+      }
+      body:has(dialog[open]) {
+        overflow: hidden;
+      }
+      dialog {
+        max-width: 95vw;
+        max-height: 92dvh;
+        width: 480px;
+        padding: 0;
+        background: white;
+        border: 0;
+        border-radius: 15px;
+        box-shadow: 0 20px 100px #08224340;
+        color: var(--ink);
+        overflow: hidden;
+      }
+      dialog[open] {
+        display: flex;
+        flex-direction: column;
+      }
+      dialog::backdrop {
+        background: rgba(19, 34, 59, 0.385);
+        backdrop-filter: blur(2px);
+      }
+      dialog.editor {
+        width: 590px;
+      }
+      dialog .panelHead {
+        flex: none;
+        height: 61px;
+      }
+      #dialogBody {
+        overflow: auto;
+        min-height: 0;
+        overscroll-behavior: contain;
+      }
+      .pad {
+        padding: 21px 24px;
+        color: var(--text);
+        overflow-wrap: anywhere;
+      }
+      .foot {
+        border-top: 1px solid var(--line);
+        padding: 16px 22px;
+        justify-content: flex-end;
+        gap: 10px;
+        background: #fbfcfe;
+      }
+      .foot p {
+        margin-right: auto;
+        font-size: 13px;
+        color: var(--sub);
+      }
+      .danger {
+        background: #d54147;
+        color: white;
+        border-color: #d54147;
+      }
+      .danger:hover {
+        background: #b82b37;
+        color: white;
+        border-color: #b82b37;
+      }
+      .tips pre {
+        background: var(--bg);
+        padding: 13px 15px;
+        border-radius: 8px;
+        font: 14px/1.65 var(--mono);
+        white-space: pre-wrap;
+        margin: 0 0 10px;
+      }
+      .help h3 {
+        font-size: 15px;
+        color: var(--ink);
+        margin-bottom: 5px;
+      }
+      .help h3:not(:first-child) {
+        margin-top: 16px;
+      }
+      .help p {
+        line-height: 1.75;
+      }
+      .formFields {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      .formField {
+        display: grid;
+        gap: 6px;
+        min-width: 0;
+      }
+      .f-vlans,
+      .f-members {
+        grid-column: 1/-1;
+      }
+      .control {
+        width: 100%;
+        background: white;
+        border: 1px solid #ccd7e7;
+        border-radius: 7px;
+        padding: 8px 11px;
+        outline: none;
+        height: 39px;
+        color: var(--ink);
+      }
+      .control:disabled {
+        color: #94a4b5;
+        background: #f5f8fc;
+      }
+      textarea.control {
+        min-height: 176px;
+        font: 14px/1.7 var(--mono);
+        resize: vertical;
+        margin-top: 15px;
+      }
+      .hint {
+        font-size: 13px;
+        color: var(--sub);
+        margin-top: 17px;
+        line-height: 1.75;
+      }
+      #fieldError:not(:empty) {
+        color: #b43139;
+        margin-top: 10px;
+      }
+      .reveal {
+        position: relative;
+      }
+      .reveal button {
+        position: absolute;
+        inset: 4px 4px auto auto;
+      }
+      .reveal input {
+        padding-right: 39px;
+      }
+      .issue {
+        white-space: normal;
+        width: 100%;
+        height: auto;
+        padding: 14px 12px;
+        text-align: left;
+        display: grid;
+        grid-template-columns: 1fr 20px;
+        gap: 6px 10px;
+        margin-top: 12px;
+        line-height: 1.55;
+      }
+      .issue span {
+        font-size: 12px;
+        color: #c06012;
+        grid-column: 1;
+      }
+      .issue .icon {
+        grid-column: 2;
+        grid-row: 1/3;
+      }
+      .warnings {
+        background: #fffae8;
+        color: #94600a;
+        max-height: 120px;
+        padding: 11px 20px;
+        overflow: auto;
+      }
+      dialog.output {
+        width: 1030px;
+      }
+      .cmdWrap {
+        display: grid;
+        grid-template-columns: 182px minmax(0, 1fr);
+        height: min(66dvh, 730px);
+        min-height: 260px;
+      }
+      #commands {
+        border-right: 1px solid var(--line);
+        overflow: auto;
+        padding: 12px;
+        background: #f8fafd;
+      }
+      #commands button {
+        width: 100%;
+        justify-content: flex-start;
+        gap: 11px;
+        line-height: 1.6;
+        font-weight: 600;
+        height: 45px;
+        border: 0;
+        background: transparent;
+      }
+      #commands button span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      #commands button[aria-pressed='true'],
+      #commands button:hover {
+        color: var(--blue);
+        background: #e8f0ff;
+      }
+      .cmdPane {
+        display: flex;
+        min-height: 0;
+        flex-direction: column;
+        gap: 10px;
+        padding: 12px 18px 17px;
+      }
+      .cmdActions,
+      .cmdActions label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+      }
+      .cmdActions label {
+        gap: 7px;
+        cursor: pointer;
+      }
+      #copy {
+        height: 34px;
+        min-width: 118px;
+      }
+      #cmdName {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      #out {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        background: #14233a;
+        color: #f3f8ff;
+        border-radius: 9px;
+        font: 14px/1.8 var(--mono);
+        margin: 0;
+        padding: 16px 20px;
+        tab-size: 2;
+        scrollbar-color: #456386 #14233a;
+      }
+      #out span {
+        color: #83dbb8;
+        font-size: 13px;
+      }
+      #tabs {
+        position: relative;
+      }
+      @media (min-width: 1600px) {
+        .bar {
+          height: 80px;
+        }
+        :root {
+          --gap: 24px;
+        }
+        .panelHead {
+          height: 62px;
+        }
+        .expanded #map {
+          height: calc(100dvh - 64px);
+        }
+        #details {
+          padding-inline: 25px;
+        }
+        .profile {
+          padding-block: 25px 20px;
+        }
+        .neighbors {
+          padding-bottom: 18px;
+        }
+        .titleLine {
+          margin-top: 19px;
+        }
+        .item {
+          max-height: 61px;
+        }
+      }
+      @media (max-width: 1279px) {
+        :root {
+          --gap: 16px;
+        }
+        .wrap {
+          width: 96%;
+        }
+        .panelHead,
+        .tableBar {
+          padding-inline: 16px;
+        }
+        #tabs {
+          gap: 18px;
+        }
+        #tabs button {
+          gap: 5px;
+        }
+        .find {
+          width: 140px;
+        }
+        .actions {
+          gap: 7px;
+        }
+        #details {
+          padding-inline: 17px;
+        }
+        nav {
+          gap: 7px;
+        }
+      }
+      @media (max-width: 1150px) {
+        #tabs .qty {
+          display: none;
+        }
+        .bar nav > button {
+          padding-inline: 10px;
+        }
+        .bar {
+          height: 68px;
+        }
+        #count {
+          font-size: 12px;
+          gap: 4px;
+        }
+        .tools {
+          gap: 5px;
+        }
+        .panelHead {
+          gap: 9px;
+        }
+        .top {
+          grid-template-columns: minmax(0, 1fr) 300px;
+        }
+      }
+      @media (max-width: 980px) {
+        .offline,
+        nav .divider {
+          display: none;
+        }
+        .brand {
+          gap: 7px;
+        }
+        h1 {
+          font-size: 21px;
+        }
+        h1 span {
+          font-size: 18px;
+        }
+        .tableBar {
+          flex-direction: column;
+          gap: 10px;
+          align-items: stretch;
+          padding-bottom: 13px;
+        }
+        #tabs button {
+          height: 50px;
+        }
+        #tabs .qty {
+          display: inline;
+        }
+        .find {
+          flex: 1;
+        }
+        #count {
+          display: none;
+        }
+        .tools {
+          margin-left: auto;
+        }
+        .bar nav > button {
+          padding-inline: 8px;
+        }
+        nav button {
+          font-size: 13px;
+          gap: 5px;
+        }
+        .wrap {
+          width: 97%;
+        }
+        .top {
+          grid-template-columns: minmax(0, 1fr) 260px;
+        }
+        .profile {
+          gap: 10px;
+        }
+        #details {
+          padding-inline: 13px;
+        }
+        .profile .hardware {
+          width: 52px;
+        }
+      }
+      @media (max-width: 820px) {
+        :root {
+          --gap: 13px;
+          --map: 410px;
+        }
+        header {
+          position: relative;
+        }
+        .wrap {
+          width: 95%;
+        }
+        .bar {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 12px;
+          height: auto;
+          padding-block: 13px;
+          position: relative;
+        }
+        .brand > svg {
+          width: 33px;
+          height: 33px;
+        }
+        nav {
+          width: 100%;
+          gap: 9px;
+        }
+        .offline {
+          display: inline-flex;
+        }
+        #help {
+          position: absolute;
+          top: 13px;
+          right: 0;
+        }
+        #gen {
+          margin-left: auto;
+        }
+        main {
+          padding-top: 14px;
+        }
+        .top {
+          grid-template-columns: 100%;
+        }
+        #count {
+          display: flex;
+        }
+        .tools {
+          margin-left: 0;
+        }
+        #details {
+          height: auto;
+          min-height: 100px;
+          max-height: 300px;
+          display: grid;
+          grid-template-columns: 42% 1fr;
+          grid-template-rows: auto 1fr;
+          gap: 0 22px;
+          padding: 0 16px;
+        }
+        .profile {
+          padding-bottom: 3px;
+          min-height: 80px;
+        }
+        .mac {
+          grid-column: 1;
+          grid-row: 2;
+          align-self: start;
+          border: 0;
+          flex-wrap: wrap;
+        }
+        .titleLine {
+          grid-column: 2;
+          grid-row: 1;
+          margin: 13px 0 0;
+          align-self: start;
+        }
+        .neighbors {
+          grid-column: 2;
+          grid-row: 1/3;
+          padding-top: 43px;
+        }
+        .neighbors .item {
+          min-height: 37px;
+        }
+        .neighbors .empty,
+        #details > .empty {
+          min-height: 50px;
+          padding: 10px;
+        }
+        .panelHead {
+          height: 51px;
+        }
+        .configs {
+          scroll-margin-top: 12px;
+        }
+        .cmdWrap {
+          grid-template-columns: 100%;
+          grid-template-rows: auto 1fr;
+          height: 65dvh;
+        }
+        #commands {
+          display: flex;
+          padding: 7px;
+        }
+        #commands button {
+          height: 36px;
+          width: auto;
+          flex: none;
+          padding-inline: 10px;
+          gap: 6px;
+        }
+        #commands button span {
+          max-width: 148px;
+        }
+        .output .foot button {
+          flex: none;
+        }
+        .expanded #map {
+          height: calc(100dvh - 52px);
+        }
+        .cmdPane {
+          padding: 6px 12px 12px;
+        }
+        .menu {
+          left: 0;
+          right: auto;
+        }
+      }
+      @media (max-width: 600px) {
+        :root {
+          --map: 365px;
+        }
+        .wrap {
+          width: calc(100% - 20px);
+        }
+        .bar,
+        .tableBar {
+          gap: 8px;
+        }
+        .bar nav {
+          gap: 6px;
+        }
+        .bar nav button,
+        .bar nav > button {
+          padding: 0 8px;
+          height: 34px;
+          font-size: 12px;
+        }
+        .bar nav .menu button {
+          font-size: 14px;
+          height: 40px;
+        }
+        nav button > .icon {
+          width: 15px;
+        }
+        #blank .icon,
+        #save .icon {
+          display: none;
+        }
+        #gen {
+          padding: 0 10px;
+        }
+        #help {
+          top: 11px;
+        }
+        .offline {
+          font-size: 11px;
+          padding: 2px 7px;
+        }
+        h1 span {
+          font-size: 16px;
+        }
+        .panel {
+          border-radius: 11px;
+        }
+        .panelHead,
+        .tableBar,
+        .mapPanel .panelHead {
+          padding-inline: 11px;
+        }
+        h2 {
+          font-size: 15px;
+          gap: 6px;
+        }
+        h2 .icon {
+          width: 17px;
+        }
+        #count {
+          display: none;
+        }
+        .tools {
+          margin-left: auto;
+          gap: 4px;
+        }
+        .tools .divider {
+          display: none;
+        }
+        #planName {
+          padding-inline: 6px;
+        }
+        #map {
+          background-size: 15px 15px;
+        }
+        .float {
+          height: 31px;
+          top: 10px;
+        }
+        .zooms {
+          left: 10px;
+        }
+        .layer {
+          right: 10px;
+          gap: 7px;
+        }
+        #details {
+          display: flex;
+          padding: 0 14px;
+        }
+        .profile {
+          min-height: 68px;
+          padding: 9px 0;
+          flex: none;
+        }
+        .profile strong {
+          font-size: 17px;
+        }
+        .mac {
+          width: 100%;
+          padding: 0 0 8px;
+          border-bottom: 1px solid var(--line);
+        }
+        .neighbors {
+          padding: 0 0 10px;
+          flex-direction: row;
+          overflow: auto;
+          min-height: 45px;
+          flex: none;
+          gap: 8px;
+        }
+        .neighbors .item {
+          height: 36px;
+          flex: none;
+          min-height: 0;
+          width: max-content;
+          background: #f6f8fc;
+          padding: 0 8px;
+          font-size: 12px;
+          gap: 6px;
+          border-radius: 6px;
+          border: none;
+        }
+        .item .hardware {
+          width: 22px;
+        }
+        .item code {
+          font-size: 12px;
+        }
+        .titleLine {
+          margin: 9px 0 6px;
+        }
+        .titleLine > span {
+          display: none;
+        }
+        .titleLine h3 {
+          font-size: 13px;
+        }
+        .qty {
+          font-size: 11px;
+          line-height: 16px;
+          min-width: 18px;
+        }
+        #tabs {
+          gap: 16px;
+        }
+        #tabs button {
+          font-size: 13px;
+        }
+        #tabs .qty {
+          display: none;
+        }
+        .find {
+          min-width: 0;
+          padding-inline: 7px;
+          gap: 4px;
+        }
+        .actions button {
+          font-size: 12px;
+          padding-inline: 8px;
+        }
+        .cmdActions label {
+          font-size: 12px;
+        }
+        #out {
+          font-size: 13px;
+          padding: 10px 12px;
+        }
+        .pad,
+        .foot {
+          padding: 14px;
+        }
+        .formFields {
+          gap: 12px;
+          grid-template-columns: 1fr;
+        }
+        .editor .foot {
+          flex-wrap: wrap;
+        }
+        .control {
+          font-size: 16px;
+        }
+        .foot p {
+          font-size: 12px;
+        }
+        .foot button {
+          font-size: 13px;
+          padding-inline: 10px;
+        }
+        .cmdHead {
+          flex-wrap: wrap;
+          gap: 6px;
+        }
+        .cmdActions {
+          margin-left: auto;
+        }
+      }
+      @media (max-width: 710px) {
+        #tabs .qty {
+          display: none;
+        }
+        .tableBar {
+          border-bottom: 1px solid var(--border);
+        }
+        table,
+        tbody {
+          display: block;
+          white-space: normal;
+        }
+        thead {
+          display: none;
+        }
+        tbody tr {
+          display: grid;
+          grid-template-columns: 20px minmax(0, 1fr) auto;
+          align-items: center;
+          gap: 3px 8px;
+          padding: 9px 12px 12px;
+          border-bottom: 1px solid var(--line);
+        }
+        tbody tr:last-child {
+          border-bottom: 0;
+        }
+        tbody tr.sel {
+          box-shadow: inset 3px 0 #3478ff;
+        }
+        tbody tr.sel td:first-child {
+          box-shadow: none;
+        }
+        td,
+        td:last-child,
+        td:first-child {
+          border: 0;
+          height: auto;
+          padding: 0;
+          width: auto;
+          font-size: 13px;
+          text-align: left;
+        }
+        td:last-child {
+          grid-column: 3;
+          grid-row: 1;
+          display: flex;
+        }
+        td .iconBtn + button {
+          margin: 0;
+        }
+        .miniTitle,
+        .miniLine,
+        .miniPair {
+          display: flex;
+          align-items: center;
+          flex-wrap: wrap;
+          gap: 4px 11px;
+          min-width: 0;
+        }
+        .miniTitle {
+          font-weight: 600;
+          font-size: 14px;
+        }
+        .miniTitle .deviceCell,
+        .miniTitle .cell,
+        .miniTitle code {
+          white-space: normal;
+          overflow-wrap: anywhere;
+          max-width: 100%;
+        }
+        .miniTitle .deviceCell {
+          gap: 6px;
+          min-width: 0;
+        }
+        .miniTitle .badge {
+          padding: 0 7px;
+          font-weight: 500;
+        }
+        .miniBody {
+          grid-column: 1/-1;
+          color: #475b76;
+          overflow-wrap: anywhere;
+        }
+        .miniLine {
+          padding: 2px 0 2px 28px;
+          gap: 2px 14px;
+        }
+        .miniLine code {
+          font-size: 13px;
+        }
+        .miniLine .cell {
+          max-width: 100%;
+        }
+        .miniPair {
+          gap: 4px 6px;
+        }
+        .miniPair small {
+          color: var(--sub);
+          font-size: 12px;
+        }
+        #out {
+          white-space: pre-wrap;
+          overflow-wrap: anywhere;
+        }
+      }
+      @media (max-width: 526px) {
+        .float {
+          top: auto;
+          bottom: 10px;
+        }
+        #tabs .icon {
+          display: none;
+        }
+        #tabs {
+          justify-content: space-between;
+          gap: 8px;
+        }
+        #tabs button {
+          font-size: clamp(11px, 3.3vw, 13px);
+          padding-inline: 0;
+        }
+        .output .foot {
+          flex-wrap: wrap;
+          padding: 12px;
+        }
+        .output .foot p {
+          flex: 1;
+          min-width: 134px;
+        }
+        #commands {
+          scrollbar-width: thin;
+        }
+        .cmdWrap {
+          height: 62dvh;
+        }
+        .miniLine {
+          padding-left: 4px;
+        }
+      }
+      @media (max-width: 370px) {
+        .offline,
+        nav #gen .icon {
+          display: none;
+        }
+        .bar nav button,
+        .bar nav > button {
+          padding-inline: 6px;
+        }
+        .menu {
+          left: -40px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position: absolute">
+      <defs>
+        <linearGradient id="boxTop" x1="0" y1="0" x2=".5" y2="1">
+          <stop stop-color="#77baff" />
+          <stop offset=".52" stop-color="#4896ff" />
+          <stop offset="1" stop-color="#3479ed" />
+        </linearGradient>
+        <linearGradient id="boxFront" x1="0" y1="0" x2=".1" y2="1">
+          <stop stop-color="#2d68d9" />
+          <stop offset="1" stop-color="#1641a4" />
+        </linearGradient>
+        <linearGradient id="acTop" x1="0" y1="0" x2=".4" y2="1">
+          <stop stop-color="#bda8ff" />
+          <stop offset=".6" stop-color="#a38aff" />
+          <stop offset="1" stop-color="#8568ec" />
+        </linearGradient>
+        <linearGradient id="acFront" x2="0" y2="1">
+          <stop stop-color="#7752d4" />
+          <stop offset="1" stop-color="#5032a6" />
+        </linearGradient>
+        <linearGradient id="routerFront" x2="1" y2="0">
+          <stop stop-color="#164aca" />
+          <stop offset=".27" stop-color="#3480f6" />
+          <stop offset=".7" stop-color="#205ddf" />
+          <stop offset="1" stop-color="#113caa" />
+        </linearGradient>
+        <linearGradient id="routerTop" x1="0" y1="0" x2=".55" y2="1">
+          <stop stop-color="#9bcfff" />
+          <stop offset="1" stop-color="#398aff" />
+        </linearGradient>
+        <linearGradient id="apTop" x2=".55" y2="1">
+          <stop stop-color="#7cebd4" />
+          <stop offset="1" stop-color="#10b5a5" />
+        </linearGradient>
+        <linearGradient id="apFront" x2="1" y2="0">
+          <stop stop-color="#067d82" />
+          <stop offset=".3" stop-color="#1eaea2" />
+          <stop offset="1" stop-color="#036f77" />
+        </linearGradient>
+        <linearGradient id="laptop" x2=".8" y2="1">
+          <stop stop-color="#b5c9e4" />
+          <stop offset="1" stop-color="#647da0" />
+        </linearGradient>
+        <linearGradient id="screen" x2="1" y2=".7">
+          <stop stop-color="#d7eaff" />
+          <stop offset="1" stop-color="#83b4f6" />
+        </linearGradient>
+        <g id="socket">
+          <rect width="6" height="4.8" rx=".6" fill="#0e2b6d" stroke="#a6d6ff" stroke-width=".75" />
+          <path d="M1.7 3.6h2.6" stroke="#b9d6ff" stroke-width=".9" />
+        </g>
+        <g id="ports">
+          <use href="#socket" />
+          <use href="#socket" x="7" />
+          <use href="#socket" x="14" />
+          <use href="#socket" x="21" />
+          <use href="#socket" x="28" />
+          <use href="#socket" x="35" />
+        </g>
+        <path
+          id="case"
+          d="M3.4 28.5 11 13q1.1-2.4 4-2.4h50q2.9 0 4 2.4l7.6 15.5q.4 1 .4 2.4v14Q77 49 73 49H7q-4 0-4-4V31q0-1.6.4-2.5Z"
+        />
+        <path id="lid" d="M4 28.5 11.8 13q.8-1.8 3.2-1.8h50q2.4 0 3.2 1.8L76 28.5q.9 2-2.5 2h-67q-3.4 0-2.5-2Z" />
+        <symbol id="hw-switch" viewBox="0 0 80 60">
+          <use href="#case" fill="url(#boxFront)" stroke="#1f56c6" stroke-width="1.25" />
+          <use href="#lid" fill="url(#boxTop)" stroke="#79b9ff" stroke-width="1.2" />
+          <path
+            d="M27 17h24l-5-3m5 3-5 3m7 4H28l5-3m-5 3 5 3"
+            stroke="white"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            fill="none"
+          />
+          <path d="M6 31h68" stroke="#91c5ff" />
+          <use href="#ports" x="9" y="34" />
+          <use href="#ports" x="9" y="41" />
+          <use href="#socket" x="54" y="34" />
+          <use href="#socket" x="54" y="41" />
+          <circle cx="66" cy="36" r="1.5" fill="#61ffe0" />
+          <circle cx="71" cy="36" r="1.5" fill="#fcde83" />
+          <path d="M65 42h7m-7 2.5h7" stroke="#112d7a" stroke-width="1.5" />
+        </symbol>
+        <symbol id="hw-ac" viewBox="0 0 80 60">
+          <use href="#case" fill="url(#acFront)" stroke="#6943d0" stroke-width="1.25" />
+          <use href="#lid" fill="url(#acTop)" stroke="#c2a9ff" stroke-width="1.1" />
+          <path
+            d="M26 18.4q14-7.6 28 0M31 21.6q9-4.7 18 0M36 24.5q4-2.3 8 0"
+            fill="none"
+            stroke="white"
+            stroke-width="2.45"
+            stroke-linecap="round"
+          />
+          <ellipse cx="40" cy="27.2" rx="1.9" ry="1.1" fill="white" />
+          <path d="M6 31h68" stroke="#d0bbff" />
+          <rect x="8" y="35" rx="1.5" width="17" height="9" fill="#3a237d" stroke="#9474ee" />
+          <path d="M11 38h10m-10 3h6" stroke="#71e4fb" stroke-width="1.35" />
+          <use href="#socket" x="30" y="37" />
+          <use href="#socket" x="38" y="37" />
+          <use href="#socket" x="46" y="37" />
+          <use href="#socket" x="54" y="37" />
+          <circle cx="66" cy="39" r="1.55" fill="#64ffdc" />
+          <circle cx="71" cy="39" r="1.55" fill="#eddbff" />
+        </symbol>
+        <symbol id="hw-router" viewBox="0 0 80 60">
+          <path d="M7 20v19c0 18 66 18 66 0V20Z" stroke="#134ec1" stroke-width="1.3" fill="url(#routerFront)" />
+          <path d="M7 34c0 18 66 18 66 0" stroke="#194dc4" stroke-width="1.4" fill="none" />
+          <ellipse cx="40" cy="20" rx="33" ry="13.5" fill="url(#routerTop)" stroke="#3789f8" stroke-width="1.4" />
+          <path d="M7.5 20.5c1 17.5 64 17.5 65 0" stroke="#b5dfff" stroke-width="1.45" fill="none" />
+          <path
+            d="m25 13 30 14m-30 0 30-14m-29 0 8 .3m-8-.3 1 4m28 10-8-.3m8 .3-1-4m-9-6 8 .4m-8-.4 1-4m-11 10-8-.4m8 .4-1 4"
+            stroke="white"
+            stroke-width="2.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            fill="none"
+          />
+          <circle cx="52" cy="39.5" r="1.55" fill="#77ffd4" />
+          <circle cx="57" cy="38.5" r="1.55" fill="#ffdd78" />
+        </symbol>
+        <symbol id="hw-ap" viewBox="0 0 80 60">
+          <path d="M10 27v8c0 24 60 24 60 0v-8Z" fill="url(#apFront)" stroke="#0a8e8a" stroke-width="1.5" />
+          <ellipse cx="40" cy="27" rx="30" ry="18.3" fill="url(#apTop)" stroke="#0fb5a4" stroke-width="1.4" />
+          <path d="M10.6 27c0 23 58.8 23 58.8 0" stroke="#7df6df" stroke-width="1.6" fill="none" />
+          <path
+            d="M24.8 23.5q15.2-11.4 30.4 0m-25 4.8q9.8-7.4 19.6 0m-14.5 4.3q4.7-3.4 9.4 0"
+            stroke="white"
+            stroke-width="3.5"
+            stroke-linecap="round"
+            fill="none"
+          />
+          <ellipse cx="40" cy="37" rx="2.4" ry="1.9" fill="white" />
+          <path d="M37 49.2h6" stroke="#92ffbc" stroke-width="1.8" stroke-linecap="round" />
+        </symbol>
+        <symbol id="hw-sta" viewBox="0 0 80 60">
+          <rect x="13" y="5" width="54" height="37" rx="3" fill="#4a6385" stroke="#354b70" stroke-width="1.5" />
+          <rect x="16" y="8" width="48" height="31" rx="1" fill="url(#screen)" />
+          <path d="M16 8h33L16 33Z" fill="white" opacity=".28" />
+          <path d="M13 42h54l9 9v2q0 2-3 2H7q-3 0-3-2v-2Z" fill="#556d90" />
+          <path d="M13 42h54l9 9H4Z" fill="url(#laptop)" />
+          <path d="M17 43h46l4 4H13Z" fill="#435c7e" />
+          <path d="M33 49h14" stroke="#d0dff1" stroke-width="1.7" />
+        </symbol>
+        <symbol id="hw-other" viewBox="0 0 80 60">
+          <use href="#case" fill="#587094" />
+          <use href="#lid" fill="url(#laptop)" />
+          <path d="M10 39h40" stroke="#2e4164" stroke-width="4" />
+          <circle cx="68" cy="39" r="2" fill="#adffe6" />
+        </symbol>
+      </defs>
+    </svg>
+
+    <header>
+      <div class="wrap bar">
+        <div class="brand">
+          <svg width="39" height="39" viewBox="0 0 40 40" aria-hidden="true">
+            <defs>
+              <linearGradient id="logo" x2=".8" y2="1">
+                <stop stop-color="#5387ff" />
+                <stop offset="1" stop-color="#1851db" />
+              </linearGradient>
+            </defs>
+            <rect x="1" y="1" width="38" height="38" rx="11" fill="url(#logo)" />
+            <path
+              d="M20 16v5m-9 5v-5h18v5"
+              stroke="white"
+              stroke-width="2.1"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              fill="none"
+            />
+            <g fill="white">
+              <rect x="15" y="8" width="10" height="8" rx="2.1" />
+              <rect x="6.5" y="24" width="9" height="7.5" rx="2" />
+              <rect x="24.5" y="24" width="9" height="7.5" rx="2" />
+            </g>
+          </svg>
+          <h1>eNSP <span>配置命令生成器</span></h1>
+          <span class="offline" title="文件仅在当前浏览器中处理">离线运行</span>
+        </div>
+        <nav aria-label="方案操作">
+          <button id="blank" data-icon="plus">新建方案</button>
+          <div class="pop">
+            <button
+              id="importBtn"
+              data-icon="upload"
+              aria-haspopup="true"
+              aria-expanded="false"
+              aria-controls="importMenu"
+            >
+              导入<i data-i="down"></i>
+            </button>
+            <div id="importMenu" class="menu" hidden>
+              <button data-open="file" data-icon="topo">导入拓扑 <small>TOPO / XML</small></button>
+              <button data-open="importPlan" data-icon="file">导入方案 <small>JSON</small></button>
+              <button id="demo" data-icon="layers">加载 B 卷示例</button>
+            </div>
+          </div>
+          <button id="save" data-icon="download" title="导出可再次导入的 JSON 文件">导出方案</button>
+          <button id="gen" class="primary" data-icon="terminal" title="生成各设备 VRP 命令 (Ctrl + Enter)">
+            生成命令
+          </button>
+          <span class="divider"></span>
+          <button id="help" class="iconBtn" title="使用帮助" aria-label="使用帮助" data-icon="help"></button>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="top">
+        <section class="panel mapPanel" id="topo">
+          <div class="panelHead">
+            <h2><i data-i="topo"></i>网络拓扑</h2>
+            <span id="planName"></span>
+            <div id="count"></div>
+            <div class="tools">
+              <button class="plain" data-icon="note" id="notes">标注</button>
+              <span class="divider"></span>
+              <button
+                class="iconBtn"
+                id="expand"
+                data-icon="expand"
+                title="展开拓扑"
+                aria-label="展开拓扑"
+              ></button>
+            </div>
+          </div>
+          <div id="map">
+            <svg id="graph" aria-label="设备和连接关系"></svg>
+            <div class="mapEmpty" id="noDevices" hidden>
+              <i data-i="topo"></i><strong>从拓扑文件或一台设备开始</strong>
+              <span>支持拖入 .topo、.xml 或方案 .json 文件</span>
+              <div>
+                <button data-open="file" data-icon="upload" class="primary">导入拓扑</button>
+                <button data-add="devices" data-icon="plus">添加设备</button>
+              </div>
+            </div>
+            <div class="zooms float">
+              <button class="iconBtn" id="minus" data-icon="minus" title="缩小" aria-label="缩小"></button>
+              <button class="plain" id="scale" title="恢复默认视图">100%</button>
+              <button class="iconBtn" id="plus" data-icon="plus" title="放大" aria-label="放大"></button>
+              <span class="divider"></span>
+              <button class="iconBtn" id="fit" data-icon="fit" title="适应画布" aria-label="适应画布"></button>
+            </div>
+            <label class="layer float">VLAN 标签<input id="labels" type="checkbox" role="switch" checked /></label>
+            <div id="dragHint" hidden>松开以导入拓扑或方案文件</div>
+          </div>
+        </section>
+        <section class="panel inspector">
+          <div class="panelHead">
+            <h2><i data-i="cpu"></i>设备详情</h2>
+            <button class="plain blue" id="editDevice" data-icon="edit">编辑</button>
+          </div>
+          <div id="details"></div>
+        </section>
+      </div>
+      <section class="panel configs" id="configs">
+        <div class="tableBar">
+          <div id="tabs" aria-label="配置分类"></div>
+          <div class="actions">
+            <label class="find"
+              ><i data-i="search"></i><input id="query" type="search" autocomplete="off" aria-label="搜索当前表格"
+            /></label>
+            <button id="more" hidden></button>
+            <button class="primary" id="add"></button>
+          </div>
+        </div>
+        <div id="sheet"></div>
+        <div id="guide"></div>
+      </section>
+    </main>
+    <div id="toasts" role="status" aria-live="polite"></div>
+    <input hidden id="file" type="file" accept=".topo,.xml" />
+    <input hidden id="importPlan" type="file" accept=".json" />
+    <input hidden id="addrFile" type="file" accept=".txt,.csv,.tsv" />
+    <dialog id="modal" aria-labelledby="dialogTitle">
+      <div class="panelHead">
+        <h2 id="dialogTitle"></h2>
+        <button class="iconBtn" data-close data-icon="close" title="关闭" aria-label="关闭"></button>
+      </div>
+      <div id="dialogBody"></div>
+    </dialog>
+    <noscript>请启用 JavaScript 以使用此离线工具。</noscript>
+    <script>
+      'use strict';
+      const $ = (id) => document.getElementById(id),
+        esc = (v) =>
+          String(v ?? '').replace(
+            /[&<>"']/g,
+            (x) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[x],
+          );
+      const empty = () => ({ devices: [], links: [], ips: [], routes: [], wlans: [], tips: [] });
+      let S = empty(),
+        outputs = {},
+        active = '';
+      const types = ['switch', 'router', 'ac', 'ap', 'sta', 'other'],
+        mode = ['trunk', 'access', 'routed', 'skip', ''],
+        typeNames = { switch: '交换机', router: '路由器', ac: 'AC', ap: 'AP', sta: 'STA', other: '其他' },
+        modeNames = { trunk: 'Trunk', access: 'Access', routed: '三层口', skip: '不配置', '': '待确认' };
+      const fields = {
+        devices: [
+          ['name', '设备名称'],
+          ['model', '型号'],
+          ['type', '设备类型', types],
+          ['mac', 'MAC 地址'],
+        ],
+        links: [
+          ['a', '设备 A', 'dev'],
+          ['pa', '端口 A'],
+          ['ma', 'A 模式', mode],
+          ['pvida', 'A PVID'],
+          ['b', '设备 B', 'dev'],
+          ['pb', '端口 B'],
+          ['mb', 'B 模式', mode],
+          ['pvidb', 'B PVID'],
+          ['vlans', 'VLAN 列表'],
+        ],
+        ips: [
+          ['dev', '设备', 'dev'],
+          ['ifc', '接口'],
+          ['addr', 'IP / 前缀'],
+          ['dhcp', 'DHCP', ['none', 'ap', 'sta']],
+          ['param', 'AC 地址 / DNS'],
+        ],
+        routes: [
+          ['dev', '设备', 'dev'],
+          ['dest', '目的网段'],
+          ['hop', '下一跳'],
+        ],
+        wlans: [
+          ['dev', 'AC', 'dev'],
+          ['source', 'CAPWAP 源接口'],
+          ['aps', 'AP 名称'],
+          ['ssid', 'SSID'],
+          ['key', 'WPA2 密码'],
+          ['vlan', '业务 VLAN'],
+          ['group', 'AP 组'],
+          ['mob', '漫游组'],
+          ['members', '成员 IP'],
+        ],
+      };
+      const defaults = {
+        devices: { name: '', model: '', type: 'switch', mac: '' },
+        links: {
+          a: '',
+          pa: 'GigabitEthernet0/0/1',
+          ma: '',
+          pvida: '',
+          b: '',
+          pb: 'GigabitEthernet0/0/1',
+          mb: '',
+          pvidb: '',
+          vlans: '',
+        },
+        ips: { dev: '', ifc: 'Vlanif10', addr: '', dhcp: 'none', param: '' },
+        routes: { dev: '', dest: '0.0.0.0/0', hop: '' },
+        wlans: {
+          dev: '',
+          source: 'LoopBack0',
+          aps: '',
+          ssid: 'Huawei-test',
+          key: '1234567890',
+          vlan: '20',
+          group: 'huawei',
+          mob: '',
+          members: '',
+        },
+      };
+      function role(model) {
+        return /^AC/i.test(model)
+          ? 'ac'
+          : /^AP/i.test(model)
+            ? 'ap'
+            : /^AR/i.test(model)
+              ? 'router'
+              : /^(S\d|CE|LSW)/i.test(model)
+                ? 'switch'
+                : /^STA|PC/i.test(model)
+                  ? 'sta'
+                  : 'other';
+      }
+      function port(model, index) {
+        let t = role(model);
+        return index == null || index === ''
+          ? ''
+          : 'GigabitEthernet0/0/' + (Number(index) + (t === 'switch' || t === 'ac' ? 1 : 0));
+      }
+      function decode(buf) {
+        if (buf[0] === 255 && buf[1] === 254) return new TextDecoder('utf-16le').decode(buf);
+        if (buf[0] === 254 && buf[1] === 255) return new TextDecoder('utf-16be').decode(buf);
+        let str = new TextDecoder('utf-8').decode(buf);
+        return str.includes('\ufffd') ? new TextDecoder('gb18030').decode(buf) : str;
+      }
+      function parseTopo(txt) {
+        const xml = new DOMParser().parseFromString(txt.replace(/<\?xml[^?]*\?>/i, ''), 'application/xml');
+        if (xml.querySelector('parsererror') || !xml.querySelector('topo'))
+          throw Error('不是可识别的 eNSP XML 拓扑。');
+        let data = empty(),
+          map = Object.create(null);
+        for (let n of xml.querySelectorAll('devices > dev')) {
+          let name = n.getAttribute('name'),
+            model = n.getAttribute('model') || '',
+            id = n.getAttribute('id');
+          if (!name || !id) continue;
+          if (map[id]) throw Error('拓扑中存在重复设备 ID。');
+          let raw = n.getAttribute('settings') || '';
+          let mac = (raw.match(/-apMac\s+([0-9a-f:-]+)/i) || [])[1] || n.getAttribute('system_mac') || '';
+          let dev = {
+            name,
+            model,
+            type: role(model),
+            mac,
+            x: Number(n.getAttribute('cx') || 0),
+            y: Number(n.getAttribute('cy') || 0),
+          };
+          data.devices.push(dev);
+          map[id] = dev;
+        }
+        for (let n of xml.querySelectorAll('lines > line')) {
+          const a = map[n.getAttribute('srcDeviceID')],
+            b = map[n.getAttribute('destDeviceID')];
+          if (!a || !b) throw Error('连线引用了无法识别的设备。');
+          for (let p of n.querySelectorAll('interfacePair'))
+            data.links.push({
+              a: a.name,
+              pa: port(a.model, p.getAttribute('srcIndex')),
+              ma: a.type === 'ap' || a.type === 'sta' ? 'skip' : '',
+              pvida: '',
+              b: b.name,
+              pb: port(b.model, p.getAttribute('tarIndex')),
+              mb: b.type === 'ap' || b.type === 'sta' ? 'skip' : '',
+              pvidb: '',
+              vlans: '',
+            });
+        }
+        data.tips = Array.from(xml.querySelectorAll('txttips > txttip')).map(
+          (t) => t.getAttribute('content') || '',
+        );
+        if (!data.devices.length) throw Error('文件没有可识别的设备。');
+        return data;
+      }
+      function matchB(d) {
+        return ['CORE', 'AC1', 'AC2', 'LSW1', 'LSW2', 'R1', 'AP1', 'AP2', 'AP3'].every((n) =>
+          d.devices.some((x) => x.name === n),
+        );
+      }
+      function bFill(d) {
+        if (!matchB(d)) return false;
+        let spec = {
+          'CORE|LSW1': ['trunk', 'trunk', '10 20', '', ''],
+          'CORE|LSW2': ['trunk', 'trunk', '40 50 20', '', ''],
+          'CORE|AC1': ['access', 'access', '30', '', ''],
+          'CORE|AC2': ['access', 'access', '60', '', ''],
+          'CORE|R1': ['access', 'routed', '200', '', ''],
+          'LSW1|AP1': ['trunk', 'skip', '10 20', '10', ''],
+          'LSW1|AP2': ['trunk', 'skip', '10 20', '10', ''],
+          'LSW2|AP3': ['trunk', 'skip', '40 50 20', '40', ''],
+        };
+        if (Object.keys(spec).some((k) => !d.links.some((l) => [l.a + '|' + l.b, l.b + '|' + l.a].includes(k))))
+          return false;
+        for (let l of d.links) {
+          let p = spec[l.a + '|' + l.b],
+            rev = false;
+          if (!p) {
+            p = spec[l.b + '|' + l.a];
+            rev = true;
+          }
+          if (!p) continue;
+          Object.assign(l, {
+            ma: p[rev ? 1 : 0],
+            mb: p[rev ? 0 : 1],
+            vlans: p[2],
+            pvida: p[rev ? 4 : 3],
+            pvidb: p[rev ? 3 : 4],
+          });
+        }
+        const ip = (dev, ifc, addr, dhcp = 'none', param = '') => ({ dev, ifc, addr, dhcp, param });
+        d.ips = [
+          ip('CORE', 'Vlanif10', '192.168.10.254/24', 'ap', '1.1.1.1'),
+          ip('CORE', 'Vlanif20', '192.168.20.254/24', 'sta', '114.114.114.114'),
+          ip('CORE', 'Vlanif30', '10.0.1.1/24'),
+          ip('CORE', 'Vlanif40', '192.168.40.254/24', 'ap', '2.2.2.2'),
+          ip('CORE', 'Vlanif50', '192.168.50.254/24', 'sta', '114.114.114.114'),
+          ip('CORE', 'Vlanif60', '10.0.2.1/24'),
+          ip('CORE', 'Vlanif200', '200.200.200.254/24'),
+          ip('AC1', 'Vlanif30', '10.0.1.2/24'),
+          ip('AC2', 'Vlanif60', '10.0.2.2/24'),
+          ip('AC1', 'LoopBack0', '1.1.1.1/32'),
+          ip('AC2', 'LoopBack0', '2.2.2.2/32'),
+          ip('R1', 'GigabitEthernet0/0/0', '200.200.200.1/24'),
+        ];
+        d.routes = [
+          { dev: 'CORE', dest: '1.1.1.1/32', hop: '10.0.1.2' },
+          { dev: 'CORE', dest: '2.2.2.2/32', hop: '10.0.2.2' },
+          { dev: 'AC1', dest: '0.0.0.0/0', hop: '10.0.1.1' },
+          { dev: 'AC2', dest: '0.0.0.0/0', hop: '10.0.2.1' },
+          { dev: 'R1', dest: '0.0.0.0/0', hop: '200.200.200.254' },
+        ];
+        d.wlans = [
+          { ...defaults.wlans, dev: 'AC1', aps: 'AP1 AP2', mob: 'mob1', members: '1.1.1.1 2.2.2.2' },
+          { ...defaults.wlans, dev: 'AC2', aps: 'AP3', mob: 'mob1', members: '1.1.1.1 2.2.2.2' },
+        ];
+        return true;
+      }
+      const DEMO = {
+        devices: [
+          { name: 'R1', model: 'AR2220', type: 'router', mac: '00-E0-FC-B1-C1-07', x: 510.0, y: 14.0 },
+          { name: 'CORE', model: 'S5700', type: 'switch', mac: '4C-1F-CC-B1-C2-01', x: 510.0, y: 152.0 },
+          { name: 'AC1', model: 'AC6005', type: 'ac', mac: '00-E0-FC-B1-C3-10', x: 184.0, y: 152.0 },
+          { name: 'AC2', model: 'AC6005', type: 'ac', mac: '00-E0-FC-B1-C4-10', x: 836.0, y: 152.0 },
+          { name: 'LSW1', model: 'S5700', type: 'switch', mac: '4C-1F-CC-B1-C5-01', x: 390.0, y: 291.0 },
+          { name: 'AP1', model: 'AP6050', type: 'ap', mac: '00-E0-FC-B1-D1-00', x: 278.0, y: 442.0 },
+          { name: 'AP2', model: 'AP6050', type: 'ap', mac: '00-E0-FC-B1-D2-00', x: 510.0, y: 442.0 },
+          { name: 'AP3', model: 'AP6050', type: 'ap', mac: '00-E0-FC-B1-D3-00', x: 742.0, y: 442.0 },
+          { name: 'STA1', model: 'STA', type: 'sta', mac: '54-89-98-B1-E1-01', x: 194.0, y: 535.0 },
+          { name: 'LSW2', model: 'S5700', type: 'switch', mac: '4C-1F-CC-B1-C6-01', x: 630.0, y: 291.0 },
+        ],
+        links: [
+          {
+            a: 'R1',
+            pa: 'GigabitEthernet0/0/0',
+            ma: '',
+            pvida: '',
+            b: 'CORE',
+            pb: 'GigabitEthernet0/0/5',
+            mb: '',
+            pvidb: '',
+            vlans: '',
+          },
+          {
+            a: 'CORE',
+            pa: 'GigabitEthernet0/0/3',
+            ma: '',
+            pvida: '',
+            b: 'AC1',
+            pb: 'GigabitEthernet0/0/1',
+            mb: '',
+            pvidb: '',
+            vlans: '',
+          },
+          {
+            a: 'CORE',
+            pa: 'GigabitEthernet0/0/4',
+            ma: '',
+            pvida: '',
+            b: 'AC2',
+            pb: 'GigabitEthernet0/0/1',
+            mb: '',
+            pvidb: '',
+            vlans: '',
+          },
+          {
+            a: 'CORE',
+            pa: 'GigabitEthernet0/0/1',
+            ma: '',
+            pvida: '',
+            b: 'LSW1',
+            pb: 'GigabitEthernet0/0/24',
+            mb: '',
+            pvidb: '',
+            vlans: '',
+          },
+          {
+            a: 'CORE',
+            pa: 'GigabitEthernet0/0/2',
+            ma: '',
+            pvida: '',
+            b: 'LSW2',
+            pb: 'GigabitEthernet0/0/24',
+            mb: '',
+            pvidb: '',
+            vlans: '',
+          },
+          {
+            a: 'LSW1',
+            pa: 'GigabitEthernet0/0/1',
+            ma: '',
+            pvida: '',
+            b: 'AP1',
+            pb: 'GigabitEthernet0/0/0',
+            mb: 'skip',
+            pvidb: '',
+            vlans: '',
+          },
+          {
+            a: 'LSW1',
+            pa: 'GigabitEthernet0/0/2',
+            ma: '',
+            pvida: '',
+            b: 'AP2',
+            pb: 'GigabitEthernet0/0/0',
+            mb: 'skip',
+            pvidb: '',
+            vlans: '',
+          },
+          {
+            a: 'LSW2',
+            pa: 'GigabitEthernet0/0/1',
+            ma: '',
+            pvida: '',
+            b: 'AP3',
+            pb: 'GigabitEthernet0/0/0',
+            mb: 'skip',
+            pvidb: '',
+            vlans: '',
+          },
+        ],
+        ips: [],
+        routes: [],
+        wlans: [],
+        tips: [
+          'AC1  /  AP1 + AP2\r\nLoopBack0   1.1.1.1',
+          'AC2  /  AP3\r\nLoopBack0   2.2.2.2',
+          '\u7ba1\u7406 VLAN 10\r\n\u4e1a\u52a1 VLAN 20\r\n\u7f51\u5173 192.168.20.254',
+          '\u7ba1\u7406 VLAN 40\r\n\u4e1a\u52a1 VLAN 50\r\n\u7f51\u5173 192.168.50.254',
+        ],
+      };
+      function download(name, text, mime = 'text/plain') {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([text], { type: mime }));
+        a.download = name;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      }
+      function nIP(s) {
+        if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(s)) throw Error('IP 格式错误：' + s);
+        let a = s.split('.').map(Number);
+        if (a.some((x) => x > 255)) throw Error('IP 超出范围：' + s);
+        return a.reduce((v, x) => (v * 256 + x) >>> 0, 0);
+      }
+      const fmtIP = (n) => [24, 16, 8, 0].map((b) => (n >>> b) & 255).join('.');
+      function prefixFromMask(m) {
+        let n = nIP(m),
+          bin = n.toString(2).padStart(32, '0');
+        if (!/^1*0*$/.test(bin)) throw Error('掩码不连续：' + m);
+        return bin.indexOf('0') < 0 ? 32 : bin.indexOf('0');
+      }
+      function cidr(s) {
+        if (String(s).split('/').length !== 2) throw Error('请填写 IP/前缀：' + s);
+        let [ip, p] = String(s).split('/');
+        if (p == null || !/^\d+$/.test(p) || +p > 32) throw Error('请填写 IP/前缀：' + s);
+        let v = nIP(ip),
+          len = +p,
+          mask = len === 0 ? 0 : (0xffffffff << (32 - len)) >>> 0;
+        return {
+          ip: fmtIP(v),
+          v,
+          len,
+          mask: fmtIP(mask),
+          network: fmtIP((v & mask) >>> 0),
+          key: fmtIP((v & mask) >>> 0) + '/' + len,
+        };
+      }
+      function ifName(input) {
+        let s = String(input)
+          .trim()
+          .replace(/^GE(?=\s*\d)/i, 'GigabitEthernet')
+          .replace(/^XGE(?=\s*\d)/i, 'XGigabitEthernet');
+        return s.replace(
+          /^(loopback|vlanif|gigabitethernet|xgigabitethernet|ethernet)\s*(\d+(?:\/\d+\/\d+)?)$/i,
+          (_, prefix, num) =>
+            ({
+              loopback: 'LoopBack ',
+              vlanif: 'Vlanif',
+              gigabitethernet: 'GigabitEthernet',
+              xgigabitethernet: 'XGigabitEthernet',
+              ethernet: 'Ethernet',
+            })[prefix.toLowerCase()] + num.split('/').map(Number).join('/'),
+        );
+      }
+      function vl(s) {
+        let a = String(s || '')
+          .trim()
+          .split(/[\s,，]+/)
+          .filter(Boolean);
+        if (a.some((v) => !/^\d+$/.test(v) || +v < 1 || +v > 4094)) throw Error('VLAN 必须是 1–4094 的数字：' + s);
+        return [...new Set(a.map(Number))].sort((a, b) => a - b);
+      }
+      function mac(s) {
+        let x = String(s).replace(/[^0-9a-f]/gi, '');
+        if (x.length !== 12 || /[^0-9a-f:. -]/i.test(s)) throw Error('AP MAC 格式错误：' + s);
+        return x.toLowerCase().match(/.{4}/g).join('-');
+      }
+
+      function compilePlan(S) {
+        let errors = [],
+          warnings = [],
+          devices = Object.create(null);
+        let where = {};
+        const issue = (text) => errors.push({ ...where, text });
+        for (let [index, d] of S.devices.entries()) {
+          where = { kind: 'devices', index };
+          if (!/^[\w.-]+$/.test(d.name || '') || devices[d.name]) issue('设备名为空、重复或格式不支持：' + d.name);
+          else devices[d.name] = d;
+        }
+        let validDevs = S.devices.filter(
+            (d) => ['switch', 'router', 'ac'].includes(d.type) && devices[d.name] === d,
+          ),
+          by = Object.create(null),
+          vlanSets = Object.create(null),
+          portSet = Object.create(null);
+        for (let d of validDevs) {
+          by[d.name] = [];
+          vlanSets[d.name] = new Set();
+          portSet[d.name] = new Set();
+        }
+        function row(dev, c, n) {
+          if (by[dev]) by[dev].push([c, n]);
+        }
+        function addV(dev, v) {
+          if (vlanSets[dev]) for (let i of v) vlanSets[dev].add(i);
+        }
+        let ports = [],
+          routedPorts = [],
+          iprows = [],
+          rout = [],
+          wrows = [],
+          allAddr = new Set(),
+          knownIf = new Set();
+        for (let [index, l] of S.links.entries()) {
+          where = { kind: 'links', index };
+          if (!devices[l.a] || !devices[l.b]) {
+            issue('连线设备缺失：' + l.a + ' / ' + l.b);
+            continue;
+          }
+          try {
+            if (l.a === l.b) throw Error('请选择两台不同的设备');
+            let vs = vl(l.vlans);
+            for (let [dev, p, m, pv] of [
+              [l.a, l.pa, l.ma, l.pvida],
+              [l.b, l.pb, l.mb, l.pvidb],
+            ]) {
+              if (!by[dev]) continue;
+              if (!m) {
+                issue(dev + ' ' + p + '：请选择端口模式');
+                continue;
+              }
+              if (m === 'skip') continue;
+              let iface = ifName(p);
+              if (!/^(GigabitEthernet|Ethernet|XGigabitEthernet)\d+\/\d+\/\d+$/i.test(iface))
+                throw Error(dev + ' 端口格式错误：' + p);
+              if (portSet[dev].has(iface)) throw Error(dev + ' 端口重复：' + p);
+              portSet[dev].add(iface);
+              if (m === 'routed') {
+                if (pv) throw Error(dev + ' 三层口无需填写 PVID');
+                routedPorts.push({ dev, p: iface });
+                continue;
+              }
+              if (devices[dev].type === 'router') throw Error(dev + ' 路由器物理端口应选三层口');
+              if (m === 'access' && vs.length !== 1) throw Error(dev + ' ' + p + '：Access 只能指定一个 VLAN');
+              if (m === 'trunk' && !vs.length) throw Error(dev + ' ' + p + '：Trunk 未指定 VLAN');
+              if (!['access', 'trunk'].includes(m)) throw Error('未知模式 ' + m);
+              let pvid = vl(pv);
+              if (pvid.length > 1 || (pvid.length && (!vs.includes(pvid[0]) || m !== 'trunk')))
+                throw Error(dev + ' ' + p + '：PVID 必须是已放通的单个 Trunk VLAN');
+              addV(dev, vs);
+              ports.push({ dev, p: iface, m, vs, pvid });
+            }
+          } catch (e) {
+            issue(e.message);
+          }
+        }
+        for (let [index, i] of S.ips.entries()) {
+          where = { kind: 'ips', index };
+          try {
+            if (!by[i.dev]) throw Error('IP 设备不可配置：' + i.dev);
+            let c = cidr(i.addr),
+              iface = ifName(i.ifc),
+              key = i.dev + '|' + iface;
+            if (
+              !/^(Vlanif\d+|LoopBack \d+|GigabitEthernet\d+\/\d+\/\d+|Ethernet\d+\/\d+\/\d+|XGigabitEthernet\d+\/\d+\/\d+)$/i.test(
+                iface,
+              )
+            )
+              throw Error('接口格式错误：' + i.ifc);
+            if (knownIf.has(key)) throw Error('接口 IP 重复：' + key);
+            knownIf.add(key);
+            if (ports.some((p) => p.dev === i.dev && p.p === iface))
+              throw Error(i.dev + ' ' + iface + ' 是二层端口，IP 应配置在相应 VLANIF 或改为三层口');
+            if (c.len < 31 && (c.ip === c.network || c.v === nIP(c.network) + 2 ** (32 - c.len) - 1))
+              throw Error(c.ip + ' 是网络地址或广播地址，请填写可用主机地址');
+            if (allAddr.has(c.ip)) throw Error('IP 地址重复：' + c.ip);
+            allAddr.add(c.ip);
+            if (/^Vlanif/i.test(iface)) addV(i.dev, vl(iface.slice(6)));
+            if (i.dhcp !== 'none') {
+              if (!['ap', 'sta'].includes(i.dhcp) || !i.param)
+                throw Error(i.dev + ' ' + i.ifc + ' DHCP 参数不完整');
+              nIP(i.param);
+              if (c.len >= 31) throw Error('DHCP 网段过小：' + i.addr);
+            }
+            iprows.push({ ...i, c, iface });
+          } catch (e) {
+            issue(e.message);
+          }
+        }
+        for (let [index, r] of S.routes.entries()) {
+          where = { kind: 'routes', index };
+          try {
+            if (!by[r.dev]) throw Error('路由设备不存在：' + r.dev);
+            let c = cidr(r.dest);
+            const nh = fmtIP(nIP(r.hop));
+            if (iprows.some((i) => i.dev === r.dev && i.c.ip === nh))
+              throw Error('下一跳不能是本机接口地址 ' + r.hop);
+            if (rout.some((t) => t.dev === r.dev && t.c.key === c.key && t.hop === nh))
+              throw Error('静态路由重复：' + c.key + ' → ' + nh);
+            if (c.ip !== c.network) warnings.push(r.dev + ' ' + r.dest + ' 已转换为网络 ' + c.key);
+            if (!iprows.some((i) => i.dev === r.dev && cidr(r.hop + '/' + i.c.len).key === i.c.key))
+              warnings.push(r.dev + ' 下一跳 ' + r.hop + ' 不在已填写的直连网段，请确认');
+            rout.push({ ...r, c, hop: nh });
+          } catch (e) {
+            issue(e.message);
+          }
+        }
+        for (let [index, w] of S.wlans.entries()) {
+          where = { kind: 'wlans', index };
+          try {
+            if (devices[w.dev]?.type !== 'ac') throw Error('WLAN 必须选择 AC：' + w.dev);
+            if (
+              !/^[\w.-]+$/.test(w.group) ||
+              !w.ssid ||
+              /[ \r\n]/.test(w.ssid) ||
+              !/^.{8,63}$/.test(w.key) ||
+              /[\s]/.test(w.key)
+            )
+              throw Error(w.dev + '：SSID、组名或密钥不合规（无空格密码 8–63 字符）');
+            let v = vl(w.vlan);
+            if (v.length !== 1) throw Error(w.dev + '：业务 VLAN 必须是一个');
+            addV(w.dev, v);
+            let aps = w.aps
+              .trim()
+              .split(/\s+/)
+              .filter(Boolean)
+              .map((n) => {
+                if (devices[n]?.type !== 'ap') throw Error('AP 不存在：' + n);
+                return { name: n, mac: mac(devices[n].mac) };
+              });
+            if (new Set(aps.map((a) => a.mac)).size !== aps.length) throw Error('AP 名称或 MAC 重复');
+            const prior = wrows.filter((r) => r.dev === w.dev);
+            if (prior.some((r) => r.group === w.group))
+              throw Error('该 AC 的 AP 组重复，请合并同组 AP 或更换组名');
+            if (prior.some((r) => r.source !== ifName(w.source)))
+              throw Error('同一 AC 请使用相同的 CAPWAP 源接口');
+            const registered = prior.flatMap((r) => r.aps);
+            if (aps.some((a) => registered.some((other) => other.mac === a.mac)))
+              throw Error('同一台 AC 中的 AP 不能重复登记');
+            if (!aps.length) throw Error(w.dev + ' 没有登记 AP');
+            let source = ifName(w.source);
+            if (!knownIf.has(w.dev + '|' + source)) throw Error(w.dev + ' CAPWAP 源接口尚未填写 IP：' + source);
+            let members = w.members.trim().split(/\s+/).filter(Boolean);
+            if (w.mob) {
+              if (!/^[\w.-]+$/.test(w.mob) || new Set(members).size < 2)
+                throw Error(w.dev + ' 漫游组需要至少两名成员');
+              members.forEach(nIP);
+            }
+            wrows.push({ ...w, firstId: registered.length, v: v[0], aps, source, members });
+          } catch (e) {
+            issue(e.message);
+          }
+        }
+        if (!validDevs.length)
+          errors.push({ kind: 'devices', index: -1, text: '请添加可配置的交换机、路由器或 AC。' });
+        if (errors.length) return { errors, warnings };
+        for (let d of validDevs) {
+          let n = d.name;
+          row(n, 'system-view', '进入系统视图');
+          row(n, 'sysname ' + n, '设备名称');
+          let vs = [...vlanSets[n]].sort((a, b) => a - b);
+          if (vs.length) row(n, 'vlan batch ' + vs.join(' '), '创建所需 VLAN');
+          if (iprows.some((i) => i.dev === n && i.dhcp !== 'none')) row(n, 'dhcp enable', '全局启用 DHCP');
+        }
+        for (let p of ports) {
+          row(p.dev, 'interface ' + p.p, '进入接口');
+          row(p.dev, 'port link-type ' + p.m, p.m === 'trunk' ? '多 VLAN 链路' : '单 VLAN 接入');
+          if (p.m === 'access') row(p.dev, 'port default vlan ' + p.vs[0], '设置接入 VLAN');
+          else {
+            if (p.pvid.length) row(p.dev, 'port trunk pvid vlan ' + p.pvid[0], '无标签帧归入 PVID');
+            row(p.dev, 'port trunk allow-pass vlan ' + p.vs.join(' '), '放通 VLAN');
+          }
+          row(p.dev, 'quit', '返回系统视图');
+        }
+        for (let i of iprows) {
+          row(i.dev, 'interface ' + i.iface, '进入三层接口');
+          if (devices[i.dev].type === 'switch' && routedPorts.some((p) => p.dev === i.dev && p.p === i.iface))
+            row(i.dev, 'undo portswitch', '将交换机物理接口改为三层口（型号需支持）');
+          row(i.dev, 'ip address ' + i.c.ip + ' ' + i.c.mask, '配置接口 IP');
+          if (i.dhcp !== 'none') {
+            row(i.dev, 'dhcp select interface', '开启接口地址池');
+            if (i.dhcp === 'ap')
+              row(i.dev, 'dhcp server option 43 sub-option 2 ip-address ' + i.param, '告诉 AP 寻找指定 AC');
+            else row(i.dev, 'dhcp server dns-list ' + i.param, '下发 DNS');
+          }
+          row(i.dev, 'quit', '返回系统视图');
+        }
+        for (let r of rout)
+          row(
+            r.dev,
+            'ip route-static ' + r.c.network + ' ' + r.c.mask + ' ' + r.hop,
+            r.c.len === 0 ? '缺省路由' : '静态路由：到指定网段',
+          );
+        for (let w of wrows) {
+          let n = w.dev,
+            R = (c, a) => row(n, c, a);
+          R('capwap source interface ' + w.source, 'CAPWAP 源接口');
+          R('wlan', '进入 WLAN 视图');
+          R('ap-auth-mode mac-auth', '按 MAC 认证 AP');
+          R('ap-group name ' + w.group, '创建 AP 组');
+          R('quit', '返回 WLAN');
+          w.aps.forEach((a, i) => {
+            R('ap-id ' + (w.firstId + i) + ' ap-mac ' + a.mac, '注册 ' + a.name);
+            R('ap-name ' + a.name, '设置 AP 名称');
+            R('ap-group ' + w.group, '加入 AP 组');
+            R('quit', '返回 WLAN');
+          });
+          R('ssid-profile name ' + w.group, '创建 SSID 模板');
+          R('ssid ' + w.ssid, '无线网络名称');
+          R('quit', '返回 WLAN');
+          R('security-profile name ' + w.group, '创建安全模板');
+          R('security wpa2 psk pass-phrase ' + w.key + ' aes', 'WPA2 PSK / AES');
+          R('quit', '返回 WLAN');
+          R('vap-profile name ' + w.group, '创建 VAP 模板');
+          R('forward-mode direct-forward', '业务直接转发');
+          R('service-vlan vlan-id ' + w.v, '业务 VLAN');
+          R('ssid-profile ' + w.group, '引用 SSID 模板');
+          R('security-profile ' + w.group, '引用安全模板');
+          R('quit', '返回 WLAN');
+          R('ap-group name ' + w.group, '进入 AP 组');
+          R('vap-profile ' + w.group + ' wlan 1 radio all', '向 AP 下发 VAP');
+          R('quit', '返回 WLAN');
+          if (w.mob) {
+            R('mobility-group name ' + w.mob, '创建漫游组');
+            w.members.forEach((m) => R('member ip-address ' + m, '加入 AC 成员'));
+            R('quit', '返回 WLAN');
+          }
+          R('quit', '返回系统视图');
+          R('display ap all', '检查 AP 上线');
+          R('display station all', '检查 STA 接入');
+          if (w.mob) R('display wlan mobility-group all', '检查漫游组（语法按设备版本）');
+        }
+        for (let d of validDevs) {
+          row(d.name, 'display ip interface brief', '核对接口 IP 与状态');
+          if (d.type !== 'router') row(d.name, 'display vlan', '核对 VLAN');
+          if (rout.some((r) => r.dev === d.name)) row(d.name, 'display ip routing-table', '核对路由表');
+          row(d.name, 'return', '回到用户视图');
+          row(d.name, 'save', '确认保存配置');
+        }
+        return { by, errors, warnings };
+      }
+
+      function autoRoutes() {
+        try {
+          let ips = S.ips.map((i) => ({ ...i, c: cidr(i.addr) })),
+            adj = Object.create(null),
+            seen = new Set();
+          for (let i of ips) {
+            if (!canConfigure(S.devices[deviceIndex(i.dev)])) throw Error('请先检查 IP 表中的设备。');
+            if (seen.has(i.c.ip)) throw Error('IP 地址重复：' + i.c.ip);
+            seen.add(i.c.ip);
+            adj[i.dev] ??= [];
+            for (let j of ips) {
+              if (i.dev !== j.dev && i.c.key === j.c.key && i.c.len < 32 && i.c.ip !== j.c.ip) {
+                if (/^vlanif/i.test(i.ifc) && /^vlanif/i.test(j.ifc) && ifName(i.ifc) !== ifName(j.ifc)) continue;
+                adj[i.dev].push({ dev: j.dev, hop: j.c.ip });
+              }
+            }
+          }
+          let added = 0;
+          for (let dev of Object.keys(adj)) {
+            if (S.routes.some((r) => r.dev === dev && r.dest === '0.0.0.0/0')) continue;
+            let q = [dev],
+              paths = Object.assign(Object.create(null), { [dev]: null });
+            while (q.length) {
+              let a = q.shift();
+              for (let e of adj[a] || [])
+                if (!(e.dev in paths)) {
+                  paths[e.dev] = paths[a] || e.hop;
+                  q.push(e.dev);
+                }
+            }
+            let local = new Set(ips.filter((i) => i.dev === dev).map((i) => i.c.key));
+            for (let i of ips) {
+              if (
+                i.dev === dev ||
+                !paths[i.dev] ||
+                local.has(i.c.key) ||
+                S.routes.some((r) => r.dev === dev && r.dest === i.c.key)
+              )
+                continue;
+              S.routes.push({ dev, dest: i.c.key, hop: paths[i.dev] });
+              added++;
+            }
+          }
+          if (added) changed();
+          render();
+          notice('推导 ' + added + ' 条静态路由；请确认同网段接口真实互通。');
+        } catch (e) {
+          notice(e.message, true);
+        }
+      }
+
+      const icons = {
+        plus: 'M12 5v14M5 12h14',
+        minus: 'M5 12h14',
+        down: 'M6 9l6 6 6-6',
+        right: 'M9 6l6 6-6 6',
+        close: 'M6 6l12 12M18 6 6 18',
+        file: 'M14 2H5v20h14V7z M14 2v6h5M8 12h8M8 16h6',
+        note: 'M14 21H5q-2 0-2-2V5q0-2 2-2h14q2 0 2 2v9z M14 21v-7h7M7 8h10M7 12h4',
+        upload: 'M4 15v4q0 2 2 2h12q2 0 2-2v-4M12 16V3m-5 5 5-5 5 5',
+        download: 'M4 15v4q0 2 2 2h12q2 0 2-2v-4M12 3v13m-5-5 5 5 5-5',
+        terminal: 'm4 5 7 7-7 7M13 19h7',
+        help: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4.5 2.6Q12 12.4 12 14M12 17h.01',
+        info: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v5M12 7.5h.01',
+        topo: 'M9 3h6v5H9zM2 16h7v5H2zM15 16h7v5h-7zM12 8v4M5.5 16v-4h13v4',
+        fit: 'M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5M9 9h6v6H9z',
+        expand: 'M9 3H3v6M15 3h6v6M3 15v6h6M21 15v6h-6',
+        shrink: 'M3 9h6V3M15 3v6h6M3 15h6v6M15 21v-6h6',
+        cpu: 'M6 5h12q1 0 1 1v12q0 1-1 1H6q-1 0-1-1V6q0-1 1-1ZM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3',
+        edit: 'M13.5 6.5l4 4M4 20l4.5-1L21 6.5q1-1 0-2L19 2.5q-1-1-2 0L4.5 15Z',
+        trash: 'M3 6h18M9 6V3h6v3M5 6l1 14q0 1 1 1h10q1 0 1-1l1-14M10 10v7m4-7v7',
+        layers: 'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
+        devices:
+          'M4 3h16a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM4 14h16a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1ZM7 6.5h.1M7 17.5h.1',
+        links: 'M9 15l6-6m-5-2 3-3a5 5 0 0 1 7 7l-3 3M7 10l-3 3a5 5 0 1 0 7 7l3-3',
+        ips: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20Z',
+        routes: 'M9 5h8a4 4 0 0 1 0 8H7a3 3 0 0 0 0 6h8M6 8a3 3 0 1 1 0-6 3 3 0 1 1 0 6M14 16l4 3-4 3',
+        wlans: 'M2 8q10-9 20 0M5 12q7-6.5 14 0m-11 4q4-4 8 0m-4 4h.1',
+        search: 'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5',
+        copy: 'M9 8h11q1 0 1 1v11q0 1-1 1H9q-1 0-1-1V9q0-1 1-1ZM16 5V4q0-1-1-1H4q-1 0-1 1v11q0 1 1 1h1',
+        check: 'm4 12 5 5L20 6',
+        eye: 'M2 12Q12-4 22 12 12 28 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+      };
+      const icon = (key) =>
+        `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[key]}"/></svg>`;
+      const hardware = (type) =>
+        `<svg class="hardware" aria-hidden="true" viewBox="0 0 80 60"><use href="#hw-${type}"/></svg>`;
+      document.querySelectorAll('[data-i]').forEach((el) => (el.outerHTML = icon(el.dataset.i)));
+      document
+        .querySelectorAll('[data-icon]')
+        .forEach((el) => el.insertAdjacentHTML('afterbegin', icon(el.dataset.icon)));
+
+      let selected = -1,
+        zoom = 1,
+        pan = { x: 0, y: 0 },
+        drag = null,
+        layout = null;
+      const graph = $('graph'),
+        map = $('map');
+      const compactPort = (p) =>
+        String(p)
+          .replace(/^GigabitEthernet/i, 'GE')
+          .replace(/^XGigabitEthernet/i, 'XGE');
+      const deviceIndex = (name) => S.devices.findIndex((d) => d.name === name);
+      const linksOf = (d) => S.links.filter((l) => l.a === d.name || l.b === d.name);
+      const canConfigure = (d) => ['router', 'switch', 'ac'].includes(d?.type);
+      const badge = (type) => `<span class="badge ${type}">${typeNames[type]}</span>`;
+      const trimLabel = (str, max) => (str.length > max ? str.slice(0, max - 1) + '…' : str);
+      // Coordinates with x and y belong to eNSP. Separate normalized positions preserve the source file layout.
+      function positions() {
+        const list = S.devices,
+          count = list.length,
+          w = Math.max(map.clientWidth, 1),
+          h = Math.max(map.clientHeight, 1);
+        const cols = Math.max(1, Math.ceil(Math.sqrt(count * 1.6))),
+          rows = Math.ceil(count / cols);
+        const positioned = list.every((d) => Number.isFinite(d.x) && Number.isFinite(d.y));
+        const x = list.map((d) => d.x),
+          y = list.map((d) => d.y);
+        const x0 = Math.min(...x),
+          y0 = Math.min(...y),
+          dx = Math.max(...x) - x0,
+          dy = Math.max(...y) - y0;
+        const source = positioned && new Set(list.map((d) => d.x + ',' + d.y)).size === count;
+        const W = Math.max(515, w, count > 16 ? cols * 120 : 0),
+          H = Math.max((h * W) / w, 390, count > 16 ? rows * 110 : 0);
+        const base = Math.min(w / W, h / H),
+          scale = zoom * base;
+        const ox = (w - W * scale) / 2 + pan.x,
+          oy = (h - H * scale) / 2 + pan.y;
+        const pts = list.map((d, i) => {
+          let u = source
+            ? dx
+              ? 0.095 + (0.81 * (x[i] - x0)) / dx
+              : 0.5
+            : ((i % cols) + 0.5) / Math.min(cols, count - Math.floor(i / cols) * cols);
+          let v = source
+            ? dy
+              ? 0.2 + (0.65 * (y[i] - y0)) / dy
+              : 0.5
+            : 0.13 + (0.79 * (Math.floor(i / cols) + 0.5)) / rows;
+          const px = (d.fx ?? u) * W,
+            py = (d.fy ?? v) * H;
+          const atCorners = px * base < 210 || (W - px) * base < 165;
+          return {
+            x: px,
+            y: matchMedia('(max-width:526px)').matches
+              ? Math.min(py, H - 44 / base - 44)
+              : atCorners
+                ? Math.max(py, 55 / base + 32)
+                : py,
+          };
+        });
+        return { W, H, scale, ox, oy, pts };
+      }
+      function graphView() {
+        const n = S.devices.length;
+        $('noDevices').hidden = !!n;
+        $('scale').textContent = Math.round(zoom * 100) + '%';
+        $('minus').disabled = zoom <= 0.4;
+        $('plus').disabled = zoom >= 3;
+        if (!n) {
+          graph.innerHTML = '';
+          layout = null;
+          return;
+        }
+        layout = positions();
+        const { W, H, scale, ox, oy, pts } = layout,
+          small = W < 720;
+        const names = new Map(S.devices.map((d, i) => [d.name, i]));
+        const font = scale < 0.88 ? 15 : 14;
+        const wires = S.links
+          .map((l, i) => {
+            const a = pts[names.get(l.a)],
+              b = pts[names.get(l.b)];
+            if (!a || !b) return '';
+            const x = b.x - a.x,
+              y = b.y - a.y,
+              len = Math.hypot(x, y);
+            if (len < 1) return '';
+            const dx = x / len,
+              dy = y / len;
+            const stop = (dx, dy) => Math.min(34 / Math.abs(dx), (dy > 0 ? 31 : 24) / Math.abs(dy));
+            const start = stop(dx, dy),
+              end = stop(-dx, -dy);
+            const str = trimLabel(
+                l.vlans
+                  .trim()
+                  .split(/[，,\s]+/)
+                  .join(' / '),
+                20,
+              ),
+              width = str.length * 6.1 + 17;
+            const upright = Math.abs(dx) < 0.29;
+            const cx = (a.x + b.x) / 2 + (upright ? width / 2 + 9 : 0);
+            const cy = (a.y + b.y) / 2 + (upright ? 4 : Math.abs(dy) > 0.5 ? 6 : 0);
+            const line = `M${a.x} ${a.y}l${x} ${y}`;
+            const title = `${l.a}  ${compactPort(l.pa)}  ↔  ${l.b}  ${compactPort(l.pb)}${l.vlans ? '  ·  VLAN ' + l.vlans : ''}`;
+            return `<g class="wire" tabindex="0" role="button" aria-label="编辑连线 ${esc(title)}" data-link="${i}">
+      <title>${esc(title)}</title>
+      <path d="${line}" class="edge"/><path d="${line}" fill="none" stroke="transparent" stroke-width="14"/>
+      ${len > start + end ? `<circle class="dot" r="3.4" cx="${a.x + dx * start}" cy="${a.y + dy * start}"/><circle class="dot" r="3.4" cx="${b.x - dx * end}" cy="${b.y - dy * end}"/>` : ''}
+      ${str && $('labels').checked && len > 70 ? `<g transform="translate(${cx} ${cy})"><rect x="${-width / 2}" y="-10" width="${width}" height="20" rx="5"/><text text-anchor="middle" y="4">${esc(str)}</text></g>` : ''}
+    </g>`;
+          })
+          .join('');
+        const nodes = S.devices
+          .map((d, i) => {
+            const { x, y } = pts[i],
+              chosen = selected === i;
+            const name = trimLabel(d.name, small ? 8 : 13),
+              bw = Math.max(82, Math.min(140, 11 * name.length + 20));
+            return `<g class="node${chosen ? ' chosen' : ''}" transform="translate(${x} ${y})" tabindex="0" role="button" aria-pressed="${chosen}" aria-label="${esc(d.name)}，${typeNames[d.type]}" data-node="${i}">
+      <title>${esc(d.name)} · ${esc(d.model || typeNames[d.type])}</title>
+      <rect class="halo" x="${-bw / 2}" y="-31" width="${bw}" height="73" rx="12"/>
+      <use class="shape" href="#hw-${d.type}" x="-30" y="-24" width="60" height="45"/>
+      <text text-anchor="middle" y="32" style="font-size:${font}px">${esc(name || '未命名')}</text>
+    </g>`;
+          })
+          .join('');
+        graph.innerHTML = `<g transform="translate(${ox} ${oy}) scale(${scale})">${wires}${nodes}</g>`;
+      }
+      function details() {
+        const d = S.devices[selected];
+        $('editDevice').hidden = !d;
+        if (!d) {
+          $('details').innerHTML = `<div class="empty">${icon('cpu')}选择设备查看详情</div>`;
+          return;
+        }
+        const links = linksOf(d);
+        const items = links
+          .map((l) => {
+            const a = l.a === d.name,
+              name = a ? l.b : l.a,
+              port = compactPort(a ? l.pa : l.pb),
+              k = deviceIndex(name);
+            return `<button class="item" data-pick="${k}" title="查看 ${esc(name)}（对端 ${esc(compactPort(a ? l.pb : l.pa))}）">
+   ${hardware(S.devices[k]?.type || 'other')}<span>${esc(name || '未选择')}</span><code>${esc(port || '—')}</code>${icon('right')}</button>`;
+          })
+          .join('');
+        $('details').innerHTML = `<div class="profile">${hardware(d.type)}
+   <div><div class="row"><strong title="${esc(d.name)}">${esc(d.name)}</strong>${badge(d.type)}</div><p>${esc(d.model || '未填写型号')}</p></div>
+   </div><div class="mac">MAC 地址<code>${esc(d.mac || '—')}</code></div>
+   <div class="titleLine"><h3>直连设备 <span class="qty">${links.length}</span></h3><span>本端接口</span></div>
+   <div class="neighbors">${items || `<div class="empty">暂无直连设备<button data-add="links" data-icon="plus">${icon('plus')}添加连线</button></div>`}</div>`;
+        $('details').scrollTop = 0;
+      }
+      function pick(index, center = false) {
+        if (!S.devices[index]) return;
+        selected = index;
+        if (center && layout) {
+          const { pts, ox, oy, scale } = layout,
+            p = pts[index],
+            x = p.x * scale + ox,
+            y = p.y * scale + oy;
+          if (x < 40 || x > map.clientWidth - 40 || y < 40 || y > map.clientHeight - 60) {
+            pan.x += map.clientWidth / 2 - x;
+            pan.y += map.clientHeight / 2 - y;
+          }
+        }
+        graphView();
+        details();
+        markRow();
+      }
+      function resetView() {
+        zoom = 1;
+        pan = { x: 0, y: 0 };
+        graphView();
+      }
+      function zoomBy(step, x = map.clientWidth / 2, y = map.clientHeight / 2) {
+        const next = Math.min(3, Math.max(0.4, Math.round((zoom + step) * 100) / 100));
+        pan.x = ((pan.x + map.clientWidth / 2 - x) * next) / zoom + x - map.clientWidth / 2;
+        pan.y = ((pan.y + map.clientHeight / 2 - y) * next) / zoom + y - map.clientHeight / 2;
+        zoom = next;
+        graphView();
+      }
+      $('minus').onclick = () => zoomBy(-0.2);
+      $('plus').onclick = () => zoomBy(0.2);
+      $('fit').onclick = $('scale').onclick = resetView;
+      $('labels').onchange = graphView;
+      $('expand').onclick = () => {
+        const state = document.body.classList.toggle('expanded');
+        $('expand').innerHTML = icon(state ? 'shrink' : 'expand');
+        $('expand').setAttribute('aria-label', ($('expand').title = state ? '收起拓扑' : '展开拓扑'));
+        resetView();
+      };
+      new ResizeObserver(() => {
+        if (!drag) graphView();
+      }).observe(map);
+      graph.addEventListener(
+        'wheel',
+        (e) => {
+          if (!e.ctrlKey && !document.body.classList.contains('expanded')) return;
+          e.preventDefault();
+          const r = graph.getBoundingClientRect();
+          zoomBy(e.deltaY > 0 ? -0.1 : 0.1, e.clientX - r.left, e.clientY - r.top);
+        },
+        { passive: false },
+      );
+      graph.onpointerdown = (e) => {
+        if (!e.isPrimary || e.button !== 0 || !layout) return;
+        const node = e.target.closest('[data-node]'),
+          link = e.target.closest('[data-link]');
+        drag = {
+          id: e.pointerId,
+          x: e.clientX,
+          y: e.clientY,
+          start: layout,
+          pan: { ...pan },
+          i: node ? +node.dataset.node : -1,
+          link: link ? +link.dataset.link : -1,
+        };
+        graph.setPointerCapture(e.pointerId);
+      };
+      graph.onpointermove = (e) => {
+        if (drag?.id !== e.pointerId) return;
+        const { start, i } = drag,
+          dx = e.clientX - drag.x,
+          dy = e.clientY - drag.y;
+        if (!drag.moved && Math.hypot(dx, dy) < 4) return;
+        drag.moved = true;
+        graph.classList.add('dragging');
+        if (i >= 0) {
+          const d = S.devices[i],
+            p = start.pts[i];
+          d.fx = Math.max(45 / start.W, Math.min(1 - 45 / start.W, (p.x + dx / start.scale) / start.W));
+          d.fy = Math.max(35 / start.H, Math.min(1 - 46 / start.H, (p.y + dy / start.scale) / start.H));
+        } else {
+          pan.x = drag.pan.x + dx;
+          pan.y = drag.pan.y + dy;
+        }
+        graphView();
+      };
+      graph.onpointerup =
+        graph.onpointercancel =
+        graph.onlostpointercapture =
+          (e) => {
+            if (drag?.id !== e.pointerId) return;
+            const { i, link, moved } = drag;
+            drag = null;
+            graph.classList.remove('dragging');
+            if (moved && i >= 0) changed();
+            if (e.type !== 'pointerup') return;
+            if (i >= 0) pick(i);
+            else if (link >= 0 && !moved) edit('links', link);
+          };
+      graph.onkeydown = (e) => {
+        if (!['Enter', ' '].includes(e.key)) return;
+        e.preventDefault();
+        if (e.target.dataset.node != null) {
+          pick(+e.target.dataset.node);
+          graph.querySelector('.chosen')?.focus({ preventScroll: true });
+        } else if (e.target.dataset.link != null) edit('links', +e.target.dataset.link);
+      };
+      $('editDevice').onclick = () => edit('devices', selected);
+      $('details').onclick = (e) => {
+        const b = e.target.closest('[data-pick]');
+        if (b) pick(+b.dataset.pick, true);
+      };
+
+      const sections = {
+        devices: [
+          '设备列表',
+          '设备',
+          '搜索设备',
+          '在图中选择设备可查看直连端口。点击设备行选中设备，点击铅笔编辑名称、型号、类型和 MAC。',
+        ],
+        links: [
+          '连线与 VLAN',
+          '连线',
+          '搜索连线',
+          'Access 填一个 VLAN，Trunk 可用空格分隔多个 VLAN。导入时会按常见机型换算端口，请与 eNSP 中的接口标签核对。',
+        ],
+        ips: [
+          'IP / DHCP',
+          'IP',
+          '搜索地址',
+          '接口支持 Vlanif10、LoopBack0、GE0/0/1 等写法。AP 管理填写 AC 地址，STA 业务填写 DNS。',
+        ],
+        routes: [
+          '静态路由',
+          '路由',
+          '搜索路由',
+          '缺省路由填 0.0.0.0/0。自动推导假设同网段三层接口互通，请核对实际连线。',
+        ],
+        wlans: [
+          'WLAN',
+          'WLAN',
+          '搜索 WLAN',
+          '每个 AP 组填一行，多个 AP 名称用空格分隔。漫游组成员应使用相同的业务 VLAN 和 SSID。',
+        ],
+      };
+      const dhcpNames = { none: '关闭', ap: 'AP 管理', sta: 'STA 业务' };
+      const modal = $('modal');
+      let current = 'devices',
+        dirty = false,
+        planName = 'B 卷示例',
+        toastTimer;
+      function notice(message, warn = false) {
+        clearTimeout(toastTimer);
+        const el = $('toasts');
+        el.innerHTML = `${icon(warn ? 'info' : 'check')}<span>${esc(message)}</span>`;
+        el.className = warn ? 'show warn' : 'show';
+        toastTimer = setTimeout(() => (el.className = ''), warn ? 6500 : 3600);
+      }
+      function openDialog(title, html, style = '', symbol = '') {
+        modal.className = style;
+        $('dialogTitle').innerHTML = (symbol ? icon(symbol) : '') + esc(title);
+        $('dialogBody').innerHTML = html;
+        if (!modal.open) modal.showModal();
+        $('dialogBody').scrollTop = 0;
+      }
+      function ask(title, desc, action, fn, warning = false) {
+        openDialog(
+          title,
+          `<div class="pad"><p>${esc(desc)}</p></div>
+ <div class="foot"><button data-close>取消</button><button class="${warning ? 'danger' : 'primary'}" id="confirmBtn">${esc(action)}</button></div>`,
+          'confirm',
+          'info',
+        );
+        $('confirmBtn').onclick = () => {
+          modal.close();
+          fn();
+        };
+      }
+      function changed() {
+        dirty = true;
+        outputs = Object.create(null);
+        active = '';
+        showName();
+      }
+      function showName() {
+        $('planName').textContent = planName + (dirty ? ' · 已修改' : '');
+        $('planName').title = dirty ? '方案已修改，可导出 JSON 保留更改' : planName;
+      }
+      function render() {
+        showName();
+        $('count').innerHTML = `<b>${S.devices.length}</b> 台设备 <em></em><b>${S.links.length}</b> 条连线`;
+        $('tabs').innerHTML = Object.entries(sections)
+          .map(
+            ([k, [name]]) =>
+              `<button data-tab="${k}" aria-pressed="${k === current}">${icon(k)}${name}<span class="qty">${S[k].length}</span></button>`,
+          )
+          .join('');
+        const [, label, placeholder, hint] = sections[current];
+        $('query').placeholder = placeholder;
+        $('add').innerHTML = icon('plus') + '添加' + label;
+        $('more').hidden = !['ips', 'routes'].includes(current);
+        $('more').innerHTML = current === 'ips' ? icon('upload') + '批量导入' : icon('routes') + '自动推导';
+        $('guide').innerHTML = icon('info') + `<span>${hint}</span>`;
+        graphView();
+        details();
+        table();
+      }
+      function switchTab(k) {
+        current = k;
+        $('query').value = '';
+        render();
+        const tab = $('tabs').querySelector('[aria-pressed=true]');
+        if (
+          tab.offsetLeft + tab.offsetWidth > $('tabs').scrollLeft + $('tabs').clientWidth ||
+          tab.offsetLeft < $('tabs').scrollLeft
+        )
+          $('tabs').scrollLeft = tab.offsetLeft - 10;
+        $('sheet').scrollTo(0, 0);
+      }
+      function markRow() {
+        if (current === 'devices')
+          $('sheet')
+            .querySelectorAll('[data-row]')
+            .forEach((el) => el.classList.toggle('sel', +el.dataset.row === selected));
+      }
+      const displayValue = (k, r, f) => {
+        const val = r[f];
+        if (f === 'type') return badge(val);
+        if (f === 'name')
+          return `<span class="deviceCell">${hardware(r.type)}<span class="cell">${esc(val)}</span></span>`;
+        if (f === 'key') return val ? '••••••••' : '—';
+        if (f === 'dhcp') return dhcpNames[val] || '—';
+        if (['ma', 'mb'].includes(f)) return val ? modeNames[val] : '<span class="pending">待确认</span>';
+        if (!val) return '<span class="muted">—</span>';
+        const content = `<span class="cell" title="${esc(val)}">${esc(['pa', 'pb', 'ifc'].includes(f) ? compactPort(val) : val)}</span>`;
+        return ['mac', 'pa', 'pb', 'addr', 'hop', 'dest', 'ifc', 'param', 'members'].includes(f)
+          ? `<code>${content}</code>`
+          : content;
+      };
+      const narrowTable = matchMedia('(max-width: 710px)');
+      narrowTable.addEventListener('change', () => table());
+      function compactCells(k, r) {
+        const val = (f) => displayValue(k, r, f);
+        const line = (text, cls = '') => `<div class="miniLine ${cls}">${text}</div>`;
+        const pair = (key, text) => `<span class="miniPair"><small>${key}</small>${text}</span>`;
+        let title, body;
+        if (k === 'devices') {
+          title = val('name') + val('type');
+          body = line(val('model') + val('mac') + pair('连线', linksOf(r).length));
+        } else if (k === 'links') {
+          title = val('a') + ' ↔ ' + val('b');
+          body =
+            ['a', 'b']
+              .map((s) =>
+                line(
+                  pair('端口 ' + s.toUpperCase(), val('p' + s)) +
+                    val('m' + s) +
+                    (r['pvid' + s] ? pair('PVID', val('pvid' + s)) : ''),
+                ),
+              )
+              .join('') + line(pair('VLAN', val('vlans')));
+        } else if (k === 'ips') {
+          title = val('dev') + val('ifc');
+          body =
+            line(val('addr') + pair('DHCP', val('dhcp'))) +
+            (r.dhcp === 'none' ? '' : line(pair(r.dhcp === 'ap' ? 'AC 地址' : 'DNS', val('param'))));
+        } else if (k === 'routes') {
+          title = val('dev');
+          body = line(pair('目的网段', val('dest')) + pair('下一跳', val('hop')));
+        } else {
+          title = val('dev') + val('ssid');
+          body =
+            line(pair('源接口', val('source')) + pair('业务 VLAN', val('vlan'))) +
+            line(pair('AP', val('aps')) + pair('AP 组', val('group'))) +
+            (r.mob ? line(pair('漫游组', val('mob')) + val('members')) : '');
+        }
+        return `<td class="miniTitle">${title}</td><td class="miniBody">${body}</td>`;
+      }
+      function table() {
+        const k = current,
+          term = $('query').value.trim().toLowerCase(),
+          dev = k === 'devices';
+        const cols = dev
+          ? [fields.devices[0], fields.devices[2], fields.devices[1], fields.devices[3]]
+          : fields[k];
+        const rows = S[k]
+          .map((r, i) => {
+            if (
+              term &&
+              !cols.some(
+                ([f]) =>
+                  f !== 'key' &&
+                  [
+                    r[f],
+                    f === 'type' ? typeNames[r.type] : '',
+                    f === 'dhcp' ? dhcpNames[r.dhcp] : '',
+                    compactPort(r[f]),
+                  ]
+                    .join(' ')
+                    .toLowerCase()
+                    .includes(term),
+              )
+            )
+              return '';
+            const cells = narrowTable.matches
+              ? compactCells(k, r)
+              : cols.map(([f]) => `<td>${displayValue(k, r, f)}</td>`).join('') +
+                (dev ? `<td>${linksOf(r).length}</td>` : '');
+            return `<tr data-row="${i}" class="${dev && i === selected ? 'sel' : ''}">
+     <td>${i + 1}</td>${cells}
+     <td><button class="iconBtn" title="编辑" aria-label="编辑第 ${i + 1} 行" data-edit="${i}">${icon('edit')}</button><button class="iconBtn" title="删除" aria-label="删除第 ${i + 1} 行" data-del="${i}">${icon('trash')}</button></td>
+   </tr>`;
+          })
+          .join('');
+        $('sheet').innerHTML = rows
+          ? `<table aria-label="${sections[k][0]}"><thead><tr><th>序号</th>${cols.map(([, title]) => `<th>${title}</th>`).join('')}${dev ? '<th>连接数</th>' : ''}<th>操作</th></tr></thead><tbody>${rows}</tbody></table>`
+          : `<div class="empty">${icon(term ? 'search' : k)}${term ? '没有匹配的记录' : '暂无' + sections[k][1]}<button class="plain blue" ${term ? 'id="resetSearch"' : 'data-add="' + k + '"'}>${term ? '清空搜索' : '添加' + sections[k][1]}</button></div>`;
+      }
+      $('tabs').onclick = (e) => {
+        const b = e.target.closest('[data-tab]');
+        if (b) switchTab(b.dataset.tab);
+      };
+      $('sheet').onclick = (e) => {
+        const tr = e.target.closest('[data-row]');
+        if (!tr) {
+          if (e.target.id === 'resetSearch') {
+            $('query').value = '';
+            table();
+          }
+          return;
+        }
+        const i = +tr.dataset.row;
+        if (e.target.closest('[data-del]')) removeRow(current, i);
+        else if (e.target.closest('[data-edit]') || current !== 'devices') edit(current, i);
+        else pick(i, true);
+      };
+      $('query').oninput = table;
+      $('add').onclick = () => edit(current);
+      $('more').onclick = () => (current === 'ips' ? pasteDialog() : autoRoutes());
+      function replaceName(old, name) {
+        if (!old || old === name) return;
+        for (const l of S.links) {
+          if (l.a === old) l.a = name;
+          if (l.b === old) l.b = name;
+        }
+        for (const k of ['ips', 'routes', 'wlans']) for (const r of S[k]) if (r.dev === old) r.dev = name;
+        for (const w of S.wlans)
+          w.aps = w.aps
+            .split(/\s+/)
+            .map((n) => (n === old ? name : n))
+            .join(' ');
+      }
+      function removeRow(k, i) {
+        const d = S[k][i],
+          dev = k === 'devices';
+        const related = dev
+          ? linksOf(d).length + [...S.ips, ...S.routes, ...S.wlans].filter((o) => o.dev === d.name).length
+          : 0;
+        const desc = dev
+          ? `确定删除设备「${d.name}」吗？${related ? '将同步删除 ' + related + ' 条关联记录。' : ''}若该设备属于 AP 列表，也会移除对应的 AP 名称。`
+          : `确定删除第 ${i + 1} 条${sections[k][1]}记录吗？`;
+        ask(
+          '删除' + sections[k][1],
+          desc,
+          '确认删除',
+          () => {
+            S[k].splice(i, 1);
+            if (dev) {
+              S.links = S.links.filter((l) => l.a !== d.name && l.b !== d.name);
+              for (const key of ['ips', 'routes', 'wlans']) S[key] = S[key].filter((r) => r.dev !== d.name);
+              for (const w of S.wlans)
+                w.aps = w.aps
+                  .split(/\s+/)
+                  .filter((n) => n !== d.name)
+                  .join(' ');
+              if (selected > i) selected--;
+              else if (selected === i) selected = Math.min(i, S.devices.length - 1);
+            }
+            changed();
+            render();
+          },
+          true,
+        );
+      }
+      const placeholders = {
+        mac: '00-E0-FC-B1-D1-00',
+        model: '例如 S5700',
+        ifc: 'Vlanif10 或 GE0/0/1',
+        addr: '192.168.10.254/24',
+        hop: '10.0.1.1',
+        dest: '0.0.0.0/0',
+        aps: 'AP1 AP2',
+        members: '1.1.1.1 2.2.2.2',
+        mob: '选填',
+        pvida: '选填',
+        pvidb: '选填',
+        vlans: '例如 10 20',
+        key: '8–63 位，无空格',
+      };
+      function initialRow(k) {
+        const d = S.devices[selected],
+          r = { ...defaults[k] };
+        if (k === 'devices') {
+          let n = S.devices.length + 1;
+          while (deviceIndex('Device' + n) !== -1) n++;
+          r.name = 'Device' + n;
+        } else if (k === 'links') {
+          r.a = d?.name || '';
+          r.b = S.devices.find((item) => item !== d)?.name || '';
+        } else if (k === 'wlans') {
+          r.dev = (d?.type === 'ac' ? d : S.devices.find((x) => x.type === 'ac'))?.name || '';
+          r.key = '';
+          const groups = new Set(S.wlans.filter((w) => w.dev === r.dev).map((w) => w.group));
+          for (let i = 2; groups.has(r.group); i++) r.group = 'huawei' + i;
+        } else r.dev = (canConfigure(d) ? d : S.devices.find(canConfigure))?.name || '';
+        return r;
+      }
+      function freePort(d, index) {
+        if (!d) return '';
+        const taken = new Set();
+        S.links.forEach((link, i) => {
+          if (i === index) return;
+          if (link.a === d.name) taken.add(ifName(link.pa));
+          if (link.b === d.name) taken.add(ifName(link.pb));
+        });
+        let n = ['switch', 'ac'].includes(d.type) ? 1 : 0;
+        while (taken.has('GigabitEthernet0/0/' + n)) n++;
+        return 'GigabitEthernet0/0/' + n;
+      }
+      function edit(k, index = -1) {
+        const isNew = index < 0,
+          row = isNew ? initialRow(k) : S[k][index];
+        const cols = fields[k];
+        const input = ([f, label, opts]) => {
+          const v = row[f] ?? '',
+            names = f === 'type' ? typeNames : f === 'dhcp' ? dhcpNames : modeNames;
+          let control;
+          if (opts) {
+            const choices = opts === 'dev' ? ['', ...S.devices.map((d) => d.name)] : opts;
+            if (!choices.includes(v)) choices.push(v);
+            control = `<select class="control" name="${f}" id="in-${f}">${choices.map((val) => `<option value="${esc(val)}" ${v === val ? 'selected' : ''}>${esc(opts === 'dev' ? val || '请选择' : (names[val] ?? val))}</option>`).join('')}</select>`;
+          } else
+            control = `<input class="control" name="${f}" id="in-${f}" type="${f === 'key' ? 'password' : 'text'}" autocomplete="${f === 'key' ? 'new-password' : 'off'}" value="${esc(v)}" placeholder="${placeholders[f] || ''}">`;
+          if (f === 'key')
+            control = `<div class="reveal">${control}<button type="button" class="iconBtn" id="showKey" title="显示或隐藏密码" aria-label="显示或隐藏密码">${icon('eye')}</button></div>`;
+          return `<div class="formField f-${f}"><label for="in-${f}">${label}</label>${control}</div>`;
+        };
+        const ordered = k === 'links' ? [0, 4, 1, 5, 2, 6, 3, 7, 8].map((n) => cols[n]) : cols;
+        const title = (isNew ? '添加' : '编辑') + sections[k][1];
+        const canAdvance = !isNew && index + 1 < S[k].length && k !== 'devices';
+        openDialog(
+          title,
+          `<form id="editor" autocomplete="off"><div class="pad">
+ <div class="formFields">${ordered.map(input).join('')}</div>
+ <p class="hint">${k === 'devices' ? '设备名可使用英文字母、数字、短横线、下划线和点。修改名称时会自动更新关联记录。' : sections[k][3]}</p>
+ <div id="fieldError" role="alert"></div></div>
+ <div class="foot"><button type="button" data-close>取消</button><button type="submit" class="primary">${isNew ? '确认添加' : '保存修改'}</button>${canAdvance ? '<button type="submit" id="advance">保存并编辑下一条</button>' : ''}</div></form>`,
+          'editor',
+          k,
+        );
+        const editor = $('editor');
+        if ($('showKey'))
+          $('showKey').onclick = () => {
+            const key = $('in-key');
+            key.type = key.type === 'password' ? 'text' : 'password';
+          };
+        if (k === 'ips') {
+          const param = $('in-param'),
+            mode = $('in-dhcp');
+          mode.onchange = () => {
+            const ap = mode.value === 'ap';
+            param.disabled = mode.value === 'none';
+            param.placeholder = param.disabled ? 'DHCP 已关闭' : ap ? '例如 1.1.1.1' : '例如 114.114.114.114';
+            editor.querySelector('[for=in-param]').textContent = param.disabled
+              ? 'AC 地址 / DNS'
+              : ap
+                ? 'Option 43 AC 地址'
+                : 'DNS 服务器';
+          };
+          mode.onchange();
+        }
+        if (k === 'links') {
+          for (const s of ['a', 'b']) {
+            const dev = $('in-' + s),
+              mode = $('in-m' + s),
+              pv = $('in-pvid' + s);
+            mode.onchange = () => {
+              pv.disabled = mode.value !== 'trunk';
+              if (pv.disabled) pv.value = '';
+            };
+            dev.onchange = () => {
+              const d = S.devices[deviceIndex(dev.value)];
+              $('in-p' + s).value = freePort(d, index);
+              mode.value = !canConfigure(d) ? 'skip' : d.type === 'router' ? 'routed' : '';
+              mode.onchange();
+            };
+            if (isNew) dev.onchange();
+            else mode.onchange();
+          }
+        }
+        editor.onsubmit = (e) => {
+          e.preventDefault();
+          const fail = (f, msg) => {
+            $('fieldError').textContent = msg;
+            $('in-' + f).focus();
+          };
+          const r = { ...row };
+          for (const [f] of cols) r[f] = $('in-' + f).value.trim();
+          if (k === 'devices') {
+            if (!/^[\w.-]+$/.test(r.name)) return fail('name', '设备名称为空或包含不支持的字符。');
+            if (S.devices.some((d, i) => d.name === r.name && i !== index))
+              return fail('name', '设备名称已存在，请使用其他名称。');
+            if (!isNew) replaceName(row.name, r.name);
+            else if (layout && S.devices.length) {
+              const { W, H, pts } = layout;
+              let best = -1;
+              for (let x = 0.11; x < 0.96; x += 0.16)
+                for (let y = 0.12; y < 0.87; y += 0.23) {
+                  const min = Math.min(...pts.map((p) => Math.hypot(p.x - x * W, p.y - y * H)));
+                  if (min > best) {
+                    best = min;
+                    r.fx = x;
+                    r.fy = y;
+                  }
+                }
+              S.devices.forEach((d, i) => {
+                d.fx = pts[i].x / W;
+                d.fy = pts[i].y / H;
+              });
+            }
+          } else if (k === 'links') {
+            if (!r.a || !r.b || r.a === r.b) return fail('b', '请选择两台不同的设备。');
+          } else if (!r.dev) return fail('dev', '请先添加并选择设备。');
+          if (k === 'ips' && r.dhcp === 'none') r.param = '';
+          if (isNew) S[k].push(r);
+          else S[k][index] = r;
+          if (k === 'devices') selected = isNew ? S.devices.length - 1 : index;
+          const advance = canAdvance && e.submitter?.id === 'advance';
+          if (!advance) modal.close();
+          changed();
+          if (isNew || current !== k) switchTab(k);
+          else render();
+          if (isNew) $('sheet').scrollTop = $('sheet').scrollHeight;
+          if (advance) edit(k, index + 1);
+          else notice(title + '成功');
+        };
+        const first = editor.querySelector('.control');
+        first.focus();
+        if (first.select) first.select();
+      }
+
+      function setPlan(data, name) {
+        S = data;
+        planName = name;
+        dirty = false;
+        outputs = Object.create(null);
+        active = '';
+        selected = Math.max(0, deviceIndex('CORE'));
+        if (!S.devices.length) selected = -1;
+        resetView();
+        switchTab('devices');
+        window.scrollTo(0, 0);
+      }
+      function loadDemo() {
+        const d = JSON.parse(JSON.stringify(DEMO));
+        bFill(d);
+        const points = {
+          R1: [0.5, 0.105],
+          CORE: [0.5, 0.362],
+          AC1: [0.135, 0.362],
+          AC2: [0.865, 0.362],
+          LSW1: [0.3, 0.613],
+          LSW2: [0.7, 0.613],
+          AP1: [0.155, 0.853],
+          AP2: [0.445, 0.853],
+          AP3: [0.7, 0.853],
+          STA1: [0.882, 0.853],
+        };
+        for (const dev of d.devices) [dev.fx, dev.fy] = points[dev.name];
+        setPlan(d, 'B 卷示例');
+      }
+      function beforeReplace(fn) {
+        if (dirty)
+          ask('替换当前方案', '当前方案有尚未导出的修改。继续操作会覆盖这些修改，是否继续？', '继续', fn, true);
+        else fn();
+      }
+      $('blank').onclick = () => beforeReplace(() => setPlan(empty(), '空白方案'));
+      $('demo').onclick = () => beforeReplace(loadDemo);
+      $('save').onclick = () => {
+        download('eNSP配置方案.json', JSON.stringify(S, null, 2), 'application/json');
+        dirty = false;
+        showName();
+        notice(S.wlans.length ? '已导出 JSON，文件含明文 WLAN 密钥，请妥善保管。' : '已导出 JSON 方案。');
+      };
+      function checkPlan(data) {
+        if (!data || !Array.isArray(data.devices)) throw Error('无法识别方案，请导入本工具导出的 JSON。');
+        const plan = empty();
+        for (const k of Object.keys(fields)) {
+          if (data[k] === undefined) continue;
+          if (!Array.isArray(data[k])) throw Error(sections[k][0] + ' 应为列表。');
+          plan[k] = data[k].map((row, index) => {
+            const fail = () => {
+              throw Error(sections[k][0] + ' 第 ' + (index + 1) + ' 行数据有误。');
+            };
+            if (!row || typeof row !== 'object' || Array.isArray(row)) fail();
+            const parsed = {};
+            for (const [f, , opts] of fields[k]) {
+              const value = row[f] ?? (opts && opts !== 'dev' ? defaults[k][f] : '');
+              if (!['number', 'string'].includes(typeof value) || /[\x00-\x1f\x7f]/.test(value)) fail();
+              parsed[f] = String(value).trim();
+              if (Array.isArray(opts) && !opts.includes(parsed[f])) fail();
+            }
+            if (k === 'devices') {
+              if (!parsed.name) fail();
+              for (const f of ['fx', 'fy', 'x', 'y'])
+                if (Number.isFinite(row[f])) {
+                  if (f.startsWith('f') && (row[f] < 0 || row[f] > 1)) fail();
+                  parsed[f] = row[f];
+                }
+            }
+            return parsed;
+          });
+        }
+        const names = new Set();
+        for (const d of plan.devices) {
+          if (names.has(d.name)) throw Error('设备名重复，无法区分连线，请核对 ' + d.name);
+          names.add(d.name);
+        }
+        if (Array.isArray(data.tips)) plan.tips = data.tips.map((t) => String(t));
+        return plan;
+      }
+      async function readFile(file) {
+        if (!file) return;
+        try {
+          const fileText = decode(new Uint8Array(await file.arrayBuffer()));
+          let message = '已导入方案。',
+            data;
+          if (/\.json$/i.test(file.name)) data = checkPlan(JSON.parse(fileText));
+          else if (/\.(xml|topo)$/i.test(file.name)) {
+            data = checkPlan(parseTopo(fileText));
+            message = bFill(data)
+              ? '已匹配 B 卷并填入示例 IP 和 VLAN，请与实际要求核对。'
+              : '已导入拓扑，请核对接口编号并补充端口模式、VLAN 和 IP。';
+          } else throw Error('支持 .topo、.xml 或 .json 文件。');
+          beforeReplace(() => {
+            setPlan(data, file.name);
+            notice(message);
+          });
+        } catch (e) {
+          notice('导入失败，原方案已保留。' + e.message, true);
+        }
+      }
+      for (const id of ['file', 'importPlan']) {
+        $(id).onchange = (e) => {
+          const file = e.target.files[0];
+          e.target.value = '';
+          readFile(file);
+        };
+      }
+      function showMenu(on) {
+        $('importMenu').hidden = !on;
+        $('importBtn').setAttribute('aria-expanded', String(on));
+      }
+      document.addEventListener('click', (e) => {
+        const b = e.target.closest('button');
+        if (b?.id === 'importBtn') {
+          showMenu($('importMenu').hidden);
+          return;
+        }
+        showMenu(false);
+        if (b?.hasAttribute('data-close')) modal.close();
+        if (b?.dataset.open) $(b.dataset.open).click();
+        if (b?.dataset.add) edit(b.dataset.add);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (modal.open) return;
+        if (e.key === 'Escape') {
+          if (!$('importMenu').hidden) showMenu(false);
+          else if (document.body.classList.contains('expanded')) $('expand').click();
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+          e.preventDefault();
+          generate();
+        }
+      });
+      window.addEventListener('beforeunload', (e) => {
+        if (dirty) {
+          e.preventDefault();
+          e.returnValue = '';
+        }
+      });
+      document.addEventListener('dragover', (e) => {
+        if (!e.dataTransfer.types.includes('Files')) return;
+        e.preventDefault();
+        if (!modal.open) $('dragHint').hidden = false;
+      });
+      document.addEventListener('dragleave', (e) => {
+        if (!e.relatedTarget) $('dragHint').hidden = true;
+      });
+      document.addEventListener('drop', (e) => {
+        e.preventDefault();
+        $('dragHint').hidden = true;
+        if (!modal.open) readFile(e.dataTransfer.files[0]);
+      });
+      function pasteDialog() {
+        openDialog(
+          '批量导入 IP 地址',
+          `<div class="pad">
+ <p>每行填写设备名、接口和 IP 地址。可用空格、逗号或制表符分隔，支持前缀和点分掩码。</p>
+ <textarea class="control" id="paste" aria-label="IP 地址表" spellcheck="false" placeholder="CORE Vlanif10 192.168.10.254/24&#10;R1 GE0/0/0 10.0.0.1 255.255.255.0"></textarea>
+ <p class="hint">已有接口只更新 IP，保留 DHCP 设置。任一行出错时，整批数据都不会写入。</p>
+ <div id="fieldError" role="alert"></div></div>
+ <div class="foot"><button data-open="addrFile">${icon('file')}读取 TXT / CSV / TSV</button><button id="pasteApply" class="primary">添加或更新</button></div>`,
+          'editor',
+          'ips',
+        );
+        $('paste').focus();
+        $('pasteApply').onclick = () => {
+          const next = S.ips.map((i) => ({ ...i }));
+          let count = 0,
+            lineNum = 0;
+          try {
+            for (const line of $('paste').value.split(/\r?\n/)) {
+              lineNum++;
+              if (!line.trim() || /^(设备名?称?|device|dev)[,，\s]/i.test(line.trim())) continue;
+              let [dev, ifc, addr, mask, ...extra] = line
+                .trim()
+                .split(/[\s,，]+/)
+                .map((v) => v.replace(/^"|"$/g, ''));
+              if (deviceIndex(dev) < 0) throw Error('设备不存在：' + dev);
+              if (!ifc || !addr || extra.length) throw Error('请检查列数。');
+              if (!addr.includes('/') && mask) addr += '/' + (/^\d+$/.test(mask) ? mask : prefixFromMask(mask));
+              else if (mask) throw Error('地址已有前缀，无需再填掩码。');
+              cidr(addr);
+              const existing = next.find((i) => i.dev === dev && ifName(i.ifc) === ifName(ifc));
+              if (existing) existing.addr = addr;
+              else next.push({ ...defaults.ips, dev, ifc, addr });
+              count++;
+            }
+            if (!count) throw Error('没有可导入的数据。');
+            S.ips = next;
+            modal.close();
+            changed();
+            switchTab('ips');
+            notice('已添加或更新 ' + count + ' 条地址。');
+          } catch (e) {
+            $('fieldError').textContent = `第 ${lineNum} 行 · ${e.message}`;
+          }
+        };
+      }
+      $('addrFile').onchange = async (e) => {
+        const file = e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+        try {
+          const content = decode(new Uint8Array(await file.arrayBuffer()));
+          if ($('paste')) $('paste').value = content;
+        } catch (err) {
+          $('fieldError').textContent = err.message;
+        }
+      };
+      $('notes').onclick = () => {
+        const tips = S.tips.filter((t) => t.trim());
+        openDialog(
+          '拓扑标注',
+          `<div class="pad tips">${tips.map((t) => `<pre>${esc(t)}</pre>`).join('') || '当前拓扑没有文字标注。'}</div>`,
+          '',
+          'note',
+        );
+      };
+      $('help').onclick = () =>
+        openDialog(
+          '使用帮助',
+          `<div class="pad help">
+<h3>1　准备拓扑</h3><p>打开时显示 B 卷示例。新建方案可以从空白开始，也能导入 eNSP 的 .topo / .xml 或已导出的 JSON。可把文件直接拖入页面。</p>
+<h3>2　检查设备和连线</h3><p>单击设备查看详情，拖动节点调整布局，拖动画布平移。按住 Ctrl 滚动鼠标滚轮可缩放。单击连线可设置两端的端口模式和 VLAN。点「标注」可查看原拓扑中的文字。</p>
+<h3>3　配置 IP、路由和 WLAN</h3><p>在下方标签中切换配置，点击表格行或铅笔编辑。批量导入地址后，请检查掩码、端口和 DHCP 参数。自动路由假设同网段设备互通。</p>
+<h3>4　生成与保存</h3><p>按 Ctrl + Enter 生成命令，切换设备后可复制纯命令。TXT 用于查阅，所有设备按名称分段。工具不连接设备，VRP 版本和设备型号差异请在 eNSP 中核对。</p>
+<h3>文件只在本机处理</h3><p>关闭页面前请导出 JSON 保存修改。方案和命令文件可能包含明文 WLAN 密钥，请妥善保管。</p></div>`,
+          'editor',
+          'help',
+        );
+
+      let showComments = true;
+      function generate() {
+        const result = compilePlan(S);
+        outputs = result.by || Object.create(null);
+        active = '';
+        if (result.errors.length) {
+          const issues = result.errors
+            .map(
+              ({ kind, index, text }) =>
+                `<button class="issue" data-kind="${kind}" data-index="${index}"><span>${sections[kind][0]}${index >= 0 ? ' · 第 ' + (index + 1) + ' 行' : ''}</span>${esc(text)}${icon('right')}</button>`,
+            )
+            .join('');
+          openDialog(
+            '请检查 ' + result.errors.length + ' 项配置',
+            `<div class="pad issues"><p>点击下方问题可直接修改，完成后重新生成命令。</p>${issues}</div>`,
+            'editor',
+            'info',
+          );
+          $('dialogBody').onclick = (e) => {
+            const el = e.target.closest('.issue');
+            if (!el) return;
+            const { kind, index } = el.dataset;
+            modal.close();
+            switchTab(kind);
+            edit(kind, +index);
+          };
+          return;
+        }
+        const names = Object.keys(outputs),
+          chosen = S.devices[selected]?.name;
+        active = outputs[chosen] ? chosen : names[0];
+        const warnings = result.warnings.map((t) => `<div>${esc(t)}</div>`).join('');
+        openDialog(
+          '配置命令',
+          `${warnings ? `<div class="warnings">${warnings}</div>` : ''}
+ <div class="cmdWrap">
+   <div id="commands"></div>
+   <div class="cmdPane"><div class="cmdHead"><strong id="cmdName"></strong>
+   <div class="cmdActions"><label>中文注释<input type="checkbox" role="switch" id="annot" ${showComments ? 'checked' : ''}></label>
+   <button id="copy" class="primary">${icon('copy')}复制纯命令</button></div></div>
+   <pre id="out" tabindex="0" aria-label="配置命令"></pre></div>
+ </div><div class="foot"><p>共 ${names.length} 台设备。复制时自动去除注释，TXT 按当前注释设置导出。</p><button id="download">${icon('download')}下载全部 TXT</button></div>`,
+          'output',
+          'terminal',
+        );
+        $('commands').onclick = (e) => {
+          const button = e.target.closest('button');
+          if (button) {
+            active = button.dataset.name;
+            draw();
+          }
+        };
+        $('annot').onchange = (e) => {
+          showComments = e.target.checked;
+          draw(true);
+        };
+        $('copy').onclick = copyCurrent;
+        $('download').onclick = () =>
+          download(
+            'eNSP全部配置命令.txt',
+            '\ufeff' +
+              names
+                .map((k) => '===== ' + k + ' =====\n' + textFor(k, showComments))
+                .join('\n\n')
+                .replace(/\n/g, '\r\n'),
+          );
+        draw();
+      }
+      function draw(keep = false) {
+        const before = $('out').scrollTop;
+        $('commands').innerHTML = Object.keys(outputs)
+          .map(
+            (k) =>
+              `<button data-name="${esc(k)}" aria-pressed="${active === k}">${hardware(S.devices[deviceIndex(k)].type)}<span>${esc(k)}</span></button>`,
+          )
+          .join('');
+        $('commands').querySelector('[aria-pressed=true]').scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        $('cmdName').textContent = active + ' · ' + outputs[active].length + ' 行';
+        $('out').innerHTML = outputs[active]
+          .map(([cmd, comment]) => esc(cmd) + (showComments ? `<span>  // ${esc(comment)}</span>` : ''))
+          .join('\n');
+        $('out').scrollTop = keep ? before : 0;
+        $('copy').innerHTML = icon('copy') + '复制纯命令';
+      }
+      function textFor(name, comments = false) {
+        return outputs[name].map(([cmd, n]) => cmd + (comments ? '  // ' + n : '')).join('\n');
+      }
+      async function copyCurrent() {
+        if (!active || !outputs[active]) return;
+        const text = textFor(active),
+          btn = $('copy'),
+          target = active;
+        let ok = false;
+        try {
+          await navigator.clipboard.writeText(text);
+          ok = true;
+        } catch {
+          const area = document.createElement('textarea');
+          area.style.cssText = 'position:fixed;left:-9999px;top:0';
+          area.value = text;
+          modal.append(area);
+          area.select();
+          try {
+            ok = document.execCommand('copy');
+          } catch {}
+          area.remove();
+          btn.focus();
+        }
+        if (target !== active || !modal.open) return;
+        if (!ok) {
+          $('annot').checked = showComments = false;
+          draw();
+          const range = document.createRange(),
+            selection = getSelection();
+          range.selectNodeContents($('out'));
+          selection.removeAllRanges();
+          selection.addRange(range);
+          btn.textContent = '请按 Ctrl+C 复制';
+        } else {
+          btn.innerHTML = icon('check') + '已复制';
+          setTimeout(() => (btn.innerHTML = icon('copy') + '复制纯命令'), 1600);
+        }
+      }
+      modal.addEventListener('close', () => {
+        if (!modal.open) {
+          $('dialogBody').innerHTML = '';
+          $('dialogBody').onclick = null;
+        }
+      });
+      $('gen').onclick = generate;
+      loadDemo();
+    </script>
+  </body>
+</html>
